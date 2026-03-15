@@ -1,0 +1,30 @@
+{
+  "name": "Grimoire Codex",
+  "short_name": "Grimoire",
+  "description": "An interactive guide to Western Grimoire Traditions & Celestial Hierarchies — from the Greek Magical Papyri to the Enochian system.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07060f",
+  "theme_color": "#c9a432",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["education", "books", "reference"],
+  "lang": "en"
+}

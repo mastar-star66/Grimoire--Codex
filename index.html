@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Grimoire Codex</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#c9a432">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grimoire Codex">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="description" content="An interactive guide to Western Grimoire Traditions — from the Greek Magical Papyri to the Enochian system.">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════
+   DESIGN TOKENS
+   ════════════════════════════════════════════ */
+:root {
+  --bg:       #07060f;
+  --bg2:      #0e0b1e;
+  --surface:  #14112a;
+  --surface2: #1e1a38;
+  --surface3: #26213d;
+  --border:   rgba(201,164,50,0.22);
+  --border2:  rgba(201,164,50,0.12);
+  --gold:     #c9a432;
+  --gold-dim: #8b6d1a;
+  --gold-pale:#e8d07a;
+  --cream:    #e8dfc8;
+  --cream2:   #b8a888;
+  --cream3:   #786848;
+  --crimson:  #8b1a1a;
+  --crimson2: #c04040;
+  --purple:   #4a2a8a;
+  --purple2:  #7c4fd0;
+  --teal:     #1e7b6e;
+  --copper:   #b87333;
+  --copper2:  #d4956a;
+  --silver:   #9aa8b8;
+  --silver2:  #c8d8e8;
+  --font-display: 'Cinzel Decorative', serif;
+  --font-head: 'Cinzel', serif;
+  --font-body: 'IM Fell English', serif;
+  --radius: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.7);
+  --glow: 0 0 20px rgba(201,164,50,0.15);
+}
+
+/* ════════════════════════════════════════════
+   RESET & BASE
+   ════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(74,42,138,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,26,26,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ════════════════════════════════════════════
+   INSTALL BANNER
+   ════════════════════════════════════════════ */
+.install-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: linear-gradient(135deg, #1a0f30, #0e0820);
+  border-bottom: 2px solid var(--gold);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 0 0 1px rgba(201,164,50,0.3);
+  animation: slideDown 0.4s ease;
+  transform-origin: top;
+}
+
+/* Hide banner when running as installed PWA */
+@media (display-mode: standalone) {
+  .install-banner { display: none !important; }
+}
+
+.install-banner.hidden {
+  animation: slideUp 0.3s ease forwards;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-100%); opacity: 0; }
+}
+
+.banner-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-text strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+
+.banner-text span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--cream2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-install-btn {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.1s;
+  flex-shrink: 0;
+}
+.banner-install-btn:hover { background: var(--gold-pale); transform: scale(1.02); }
+.banner-install-btn:active { transform: scale(0.98); }
+
+.banner-close-btn {
+  background: none;
+  border: none;
+  color: var(--cream2);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+.banner-close-btn:hover { color: var(--gold); }
+
+/* ════════════════════════════════════════════
+   APP HEADER
+   ════════════════════════════════════════════ */
+.app-header {
+  position: relative;
+  z-index: 10;
+  padding: 28px 20px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(20,17,42,0.98) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border2);
+  margin-top: 62px; /* account for banner */
+  transition: margin-top 0.3s;
+}
+
+.app-header.no-banner { margin-top: 0; }
+
+.header-sigil {
+  width: 64px; height: 64px;
+  margin: 0 auto 12px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(201,164,50,0.4));
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-5px); }
+}
+
+.app-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 40px rgba(201,164,50,0.4);
+  line-height: 1.2;
+}
+
+.app-subtitle {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--cream2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+/* ════════════════════════════════════════════
+   TAB NAVIGATION
+   ════════════════════════════════════════════ */
+.tab-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(7,6,15,0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  gap: 0;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--cream3);
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.25s, border-color 0.25s;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tab-btn:hover { color: var(--gold-pale); }
+
+.tab-btn.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: rgba(201,164,50,0.06);
+}
+
+.tab-btn .tab-num {
+  display: inline-block;
+  font-size: 0.6rem;
+  opacity: 0.6;
+  margin-right: 5px;
+}
+
+/* ════════════════════════════════════════════
+   MAIN CONTENT
+   ════════════════════════════════════════════ */
+.main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+.tab-section {
+  display: none;
+  padding: 28px 20px 20px;
+  animation: fadeIn 0.3s ease;
+}
+.tab-section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════
+   TYPOGRAPHY COMPONENTS
+   ════════════════════════════════════════════ */
+.section-eyebrow {
+  font-family: var(--font-head);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--gold);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.section-divider {
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  margin: 14px 0 20px;
+}
+
+.lore-text {
+  font-size: 1.02rem;
+  color: var(--cream);
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.lore-text + .lore-text { margin-top: 1rem; }
+
+.block-title {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ════════════════════════════════════════════
+   CARD COMPONENTS
+   ════════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.4;
+}
+.card:hover {
+  border-color: rgba(201,164,50,0.4);
+  box-shadow: var(--glow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-title {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  color: var(--gold-pale);
+  letter-spacing: 0.04em;
+}
+
+.card-toggle {
+  color: var(--gold-dim);
+  font-size: 1.1rem;
+  transition: transform 0.25s;
+  flex-shrink: 0;
+}
+.card.open .card-toggle { transform: rotate(180deg); }
+
+.card-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.card.open .card-body {
+  max-height: 2000px;
+}
+
+.card-body-inner { padding-top: 14px; }
+
+/* ════════════════════════════════════════════
+   TABLES
+   ════════════════════════════════════════════ */
+.grimoire-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 16px 0;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.grimoire-table th {
+  background: rgba(201,164,50,0.12);
+  color: var(--gold);
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.grimoire-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border2);
+  color: var(--cream);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.grimoire-table tr:last-child td { border-bottom: none; }
+.grimoire-table tr:hover td { background: rgba(201,164,50,0.04); }
+
+/* Responsive table wrapper */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius);
+  margin: 10px 0;
+}
+
+/* ════════════════════════════════════════════
+   NOTES FIELD
+   ════════════════════════════════════════════ */
+.notes-section {
+  margin-top: 36px;
+  border-top: 1px solid var(--border2);
+  padding-top: 20px;
+}
+
+.notes-label {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.notes-field {
+  width: 100%;
+  min-height: 100px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  padding: 12px 14px;
+  resize: vertical;
+  transition: border-color 0.25s;
+  font-style: italic;
+}
+.notes-field:focus {
+  outline: none;
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 0 2px rgba(201,164,50,0.1);
+}
+.notes-field::placeholder { color: var(--cream3); }
+
+.notes-saved {
+  font-size: 0.72rem;
+  color: var(--teal);
+  margin-top: 5px;
+  height: 16px;
+  transition: opacity 0.5s;
+  font-family: var(--font-head);
+  letter-spacing: 0.06em;
+}
+
+/* ════════════════════════════════════════════
+   OVERVIEW TAB — TIMELINE
+   ════════════════════════════════════════════ */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+  margin: 24px 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 22px;
+  cursor: pointer;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--gold-dim);
+  transition: border-color 0.25s, background 0.25s;
+}
+.timeline-item:hover::before, .timeline-item.tl-active::before {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.timeline-date {
+  font-family: var(--font-head);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 3px;
+}
+
+.timeline-name {
+  font-family: var(--font-head);
+  font-size: 0.92rem;
+  color: var(--gold-pale);
+}
+
+.timeline-desc {
+  font-size: 0.88rem;
+  color: var(--cream2);
+  margin-top: 4px;
+  line-height: 1.5;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.timeline-item.tl-active .timeline-desc {
+  max-height: 200px;
+}
+
+/* ════════════════════════════════════════════
+   PGM TAB — INCENSE GRID
+   ════════════════════════════════════════════ */
+.incense-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.incense-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.incense-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.incense-card:hover {
+  border-color: rgba(201,164,50,0.5);
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.incense-card:hover::after { opacity: 1; }
+.incense-card.revealed { border-color: rgba(201,164,50,0.5); }
+
+.incense-entity {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.incense-purpose {
+  font-size: 0.78rem;
+  color: var(--cream3);
+  font-family: var(--font-head);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.incense-ingredients {
+  font-size: 0.88rem;
+  color: var(--cream);
+  line-height: 1.5;
+  border-top: 1px solid var(--border2);
+  padding-top: 10px;
+  display: none;
+  font-style: italic;
+}
+.incense-card.revealed .incense-ingredients { display: block; }
+
+.incense-hint {
+  font-size: 0.72rem;
+  color: var(--cream3);
+  font-family: var(--font-head);
+  letter-spacing: 0.06em;
+}
+.incense-card.revealed .incense-hint { display: none; }
+
+/* Oracle Button */
+.oracle-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--purple), rgba(74,42,138,0.6));
+  border: 1px solid rgba(124,79,208,0.4);
+  color: var(--cream);
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.25s;
+  margin: 18px 0;
+  width: 100%;
+  justify-content: center;
+}
+.oracle-btn:hover {
+  border-color: var(--purple2);
+  box-shadow: 0 0 20px rgba(124,79,208,0.3);
+  transform: translateY(-1px);
+}
+.oracle-btn .oracle-symbol { font-size: 1.2rem; }
+
+.oracle-result {
+  background: var(--surface);
+  border: 1px solid rgba(124,79,208,0.3);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-top: 2px;
+  font-style: italic;
+  color: var(--cream);
+  line-height: 1.7;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+.oracle-result.visible { display: block; }
+.oracle-result .or-title {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--purple2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ════════════════════════════════════════════
+   PICATRIX TAB — PLANET SELECTOR
+   ════════════════════════════════════════════ */
+.planet-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin: 18px 0 24px;
+}
+
+@media (max-width: 500px) {
+  .planet-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.planet-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.25s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.planet-btn:hover {
+  border-color: rgba(201,164,50,0.5);
+  background: var(--surface2);
+  transform: translateY(-2px);
+}
+.planet-btn.active {
+  border-color: var(--gold);
+  background: rgba(201,164,50,0.08);
+  box-shadow: var(--glow);
+}
+
+.planet-symbol {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.planet-name {
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream2);
+}
+
+.planet-detail-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+  animation: fadeIn 0.3s ease;
+  display: none;
+}
+.planet-detail-panel.visible { display: block; }
+
+.planet-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.planet-detail-symbol {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(201,164,50,0.4));
+}
+
+.planet-detail-name {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--gold);
+}
+.planet-detail-nature {
+  font-size: 0.9rem;
+  color: var(--cream2);
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.planet-corr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.planet-corr-item {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.planet-corr-label {
+  font-family: var(--font-head);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 4px;
+}
+.planet-corr-value {
+  font-size: 0.88rem;
+  color: var(--cream);
+  line-height: 1.4;
+}
+
+/* ════════════════════════════════════════════
+   SWORN BOOK — SIGILLUM DEI
+   ════════════════════════════════════════════ */
+.sigillum-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.sigillum-svg {
+  width: min(320px, 90vw);
+  height: min(320px, 90vw);
+  cursor: pointer;
+  filter: drop-shadow(0 0 20px rgba(201,164,50,0.2));
+  transition: filter 0.3s;
+}
+.sigillum-svg:hover {
+  filter: drop-shadow(0 0 30px rgba(201,164,50,0.4));
+}
+
+.sigillum-legend {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 14px;
+  width: 100%;
+  max-width: 500px;
+  animation: fadeIn 0.3s ease;
+}
+.sigillum-legend.visible { display: block; }
+.sigillum-legend h4 {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.sig-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border2);
+  font-size: 0.88rem;
+}
+.sig-row:last-child { border-bottom: none; }
+.sig-key {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  color: var(--gold-dim);
+  min-width: 80px;
+  padding-top: 2px;
+}
+.sig-val { color: var(--cream); flex: 1; line-height: 1.5; }
+
+.sigillum-hint {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  color: var(--cream3);
+  letter-spacing: 0.06em;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Angel hierarchy pills */
+.angel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.angel-pill {
+  background: rgba(201,164,50,0.08);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+  cursor: default;
+}
+.angel-pill:hover {
+  background: rgba(201,164,50,0.15);
+  border-color: var(--gold-dim);
+  color: var(--gold-pale);
+}
+
+.angel-pill .ap-planet {
+  color: var(--gold-dim);
+  font-size: 0.7rem;
+  margin-left: 5px;
+}
+
+/* ════════════════════════════════════════════
+   MUNICH MANUAL — DEMON ROSTER
+   ════════════════════════════════════════════ */
+.munich-demons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.munich-demon-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: border-color 0.25s, transform 0.2s;
+  cursor: pointer;
+}
+.munich-demon-card:hover {
+  border-color: var(--crimson2);
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(139,26,26,0.2);
+}
+
+.mdc-name {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  color: var(--crimson2);
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.mdc-rank {
+  font-size: 0.72rem;
+  color: var(--cream3);
+  font-family: var(--font-head);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.mdc-power {
+  font-size: 0.84rem;
+  color: var(--cream2);
+  line-height: 1.45;
+  font-style: italic;
+}
+
+/* ════════════════════════════════════════════
+   ARS GOETIA — DEMON BROWSER
+   ════════════════════════════════════════════ */
+.goetia-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  align-items: center;
+}
+
+.goetia-search {
+  flex: 1;
+  min-width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 9px 14px;
+  transition: border-color 0.25s;
+}
+.goetia-search:focus {
+  outline: none;
+  border-color: var(--gold-dim);
+}
+.goetia-search::placeholder { color: var(--cream3); }
+
+.rank-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rank-filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--cream2);
+}
+.rank-filter-btn:hover { border-color: var(--border); }
+.rank-filter-btn.active {
+  color: var(--bg);
+  border-color: transparent;
+}
+
+.rank-filter-btn[data-rank="all"].active    { background: var(--cream2); }
+.rank-filter-btn[data-rank="King"].active   { background: var(--gold); }
+.rank-filter-btn[data-rank="Duke"].active   { background: var(--copper); }
+.rank-filter-btn[data-rank="Marquis"].active{ background: var(--silver); }
+.rank-filter-btn[data-rank="Prince"].active { background: var(--teal); }
+.rank-filter-btn[data-rank="President"].active { background: var(--purple2); }
+.rank-filter-btn[data-rank="Earl"].active   { background: var(--crimson2); }
+.rank-filter-btn[data-rank="Knight"].active { background: var(--silver2); color: var(--bg); }
+
+.goetia-count {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--cream3);
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+.demon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.demon-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+  cursor: pointer;
+  position: relative;
+}
+.demon-card:hover {
+  border-color: rgba(201,164,50,0.35);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  transform: translateY(-2px);
+}
+.demon-card.expanded {
+  border-color: rgba(201,164,50,0.5);
+  box-shadow: var(--glow);
+}
+
+.demon-card-head {
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.demon-num {
+  font-family: var(--font-head);
+  font-size: 0.68rem;
+  color: var(--cream3);
+  min-width: 26px;
+  padding-top: 3px;
+  letter-spacing: 0.04em;
+}
+
+.demon-info { flex: 1; min-width: 0; }
+
+.demon-name {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.demon-rank {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 5px;
+  color: var(--bg);
+  font-weight: 700;
+}
+.rank-King     { background: var(--gold); }
+.rank-Duke     { background: var(--copper); }
+.rank-Marquis  { background: var(--silver); }
+.rank-Prince   { background: var(--teal); color: white; }
+.rank-President{ background: var(--purple2); color: white; }
+.rank-Earl     { background: var(--crimson2); color: white; }
+.rank-Knight   { background: var(--silver2); }
+
+.demon-legions {
+  font-size: 0.72rem;
+  color: var(--cream3);
+  margin-top: 4px;
+  font-family: var(--font-head);
+  letter-spacing: 0.04em;
+}
+
+.demon-bookmark {
+  background: none;
+  border: none;
+  color: var(--cream3);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: color 0.2s, transform 0.15s;
+  flex-shrink: 0;
+}
+.demon-bookmark:hover { color: var(--gold); }
+.demon-bookmark.bookmarked { color: var(--gold); }
+.demon-bookmark:active { transform: scale(1.3); }
+
+.demon-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.demon-card.expanded .demon-body { max-height: 400px; }
+
+.demon-body-inner {
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--border2);
+  padding-top: 12px;
+}
+
+.demon-field {
+  margin-bottom: 10px;
+}
+.demon-field-label {
+  font-family: var(--font-head);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 3px;
+}
+.demon-field-value {
+  font-size: 0.88rem;
+  color: var(--cream);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* Summon random button */
+.summon-btn {
+  background: linear-gradient(135deg, rgba(139,26,26,0.7), rgba(74,42,138,0.5));
+  border: 1px solid rgba(139,26,26,0.5);
+  color: var(--cream);
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.summon-btn:hover {
+  box-shadow: 0 0 20px rgba(139,26,26,0.3);
+  transform: translateY(-1px);
+}
+
+.bookmark-counter {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.bookmark-counter span { color: var(--gold); font-size: 0.9rem; }
+
+/* ════════════════════════════════════════════
+   ENOCHIAN TAB
+   ════════════════════════════════════════════ */
+.enochian-subtabs {
+  display: flex;
+  gap: 0;
+  margin: 16px 0 20px;
+  border-bottom: 1px solid var(--border2);
+  padding-bottom: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;
+}
+.enochian-subtabs::-webkit-scrollbar { display: none; }
+
+.enochian-stab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--cream3);
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 14px 10px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.enochian-stab:hover { color: var(--cream); }
+.enochian-stab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.enochian-panel { display: none; animation: fadeIn 0.3s ease; }
+.enochian-panel.active { display: block; }
+
+/* Alphabet Table */
+.enochian-alpha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.alpha-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.alpha-card:hover {
+  border-color: var(--border);
+  transform: scale(1.03);
+}
+
+.alpha-glyph {
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--gold);
+  margin-bottom: 5px;
+  font-family: serif;
+}
+
+.alpha-name {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--cream2);
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.alpha-equiv {
+  font-size: 0.78rem;
+  color: var(--cream3);
+  font-family: var(--font-head);
+}
+
+/* Watchtowers */
+.watchtower-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 14px 0;
+}
+@media (max-width: 500px) {
+  .watchtower-grid { grid-template-columns: 1fr; }
+}
+
+.watchtower-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+
+.wt-air   { border-color: rgba(168,216,255,0.25); }
+.wt-water { border-color: rgba(0,100,200,0.25); }
+.wt-earth { border-color: rgba(100,180,80,0.25); }
+.wt-fire  { border-color: rgba(220,80,20,0.25); }
+
+.wt-air:hover   { box-shadow: 0 0 16px rgba(168,216,255,0.15); }
+.wt-water:hover { box-shadow: 0 0 16px rgba(0,100,200,0.15); }
+.wt-earth:hover { box-shadow: 0 0 16px rgba(100,180,80,0.15); }
+.wt-fire:hover  { box-shadow: 0 0 16px rgba(220,80,20,0.15); }
+
+.wt-symbol { font-size: 2.4rem; margin-bottom: 8px; }
+.wt-element {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.wt-direction {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream2);
+  margin-bottom: 8px;
+}
+.wt-king {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  color: var(--cream3);
+}
+.wt-king strong { color: var(--cream); }
+.wt-plane {
+  font-size: 0.82rem;
+  color: var(--cream2);
+  margin-top: 8px;
+  font-style: italic;
+  line-height: 1.4;
+  border-top: 1px solid var(--border2);
+  padding-top: 10px;
+  display: none;
+}
+.watchtower-card.expanded .wt-plane { display: block; }
+
+/* Aethyrs */
+.aethyr-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.aethyr-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.aethyr-card:hover {
+  border-color: var(--border);
+  background: var(--surface2);
+}
+
+.aethyr-num {
+  font-family: var(--font-head);
+  font-size: 0.68rem;
+  color: var(--cream3);
+  min-width: 20px;
+  text-align: right;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+.aethyr-name {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  color: var(--gold-pale);
+  letter-spacing: 0.05em;
+  min-width: 40px;
+  flex-shrink: 0;
+}
+.aethyr-theme {
+  font-size: 0.78rem;
+  color: var(--cream2);
+  font-style: italic;
+  flex: 1;
+  line-height: 1.4;
+  padding-top: 3px;
+}
+
+/* ZAX highlight */
+.aethyr-card.abyss {
+  border-color: rgba(139,26,26,0.4);
+  background: rgba(139,26,26,0.06);
+}
+.aethyr-card.abyss .aethyr-name { color: var(--crimson2); }
+.aethyr-card.lil {
+  border-color: rgba(201,164,50,0.4);
+  background: rgba(201,164,50,0.04);
+}
+.aethyr-card.lil .aethyr-name { color: var(--gold); }
+
+/* ════════════════════════════════════════════
+   SCROLLBAR STYLING
+   ════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+/* ════════════════════════════════════════════
+   UTILITY CLASSES
+   ════════════════════════════════════════════ */
+.mt-4  { margin-top: 4px; }
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-0  { margin-bottom: 0; }
+.italic { font-style: italic; }
+.gold  { color: var(--gold); }
+.dim   { color: var(--cream2); }
+.small { font-size: 0.88rem; }
+.em { font-style: italic; color: var(--cream2); font-size: 0.9rem; }
+
+.info-box {
+  background: rgba(74,42,138,0.15);
+  border: 1px solid rgba(124,79,208,0.25);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  font-style: italic;
+  color: var(--cream);
+}
+
+.rank-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+/* ════════════════════════════════════════════
+   TAB VIII — SPIRITS & BEINGS INDEX
+   ════════════════════════════════════════════ */
+
+/* Top controls bar */
+.spirits-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.spirits-search-wrap {
+  position: relative;
+}
+.spirits-search-wrap .search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cream3);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+.spirits-search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 10px 14px 10px 36px;
+  transition: border-color 0.25s;
+}
+.spirits-search:focus {
+  outline: none;
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 0 2px rgba(201,164,50,0.08);
+}
+.spirits-search::placeholder { color: var(--cream3); font-style: italic; }
+
+/* Filter rows */
+.spirits-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-family: var(--font-head);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  white-space: nowrap;
+  min-width: 60px;
+}
+.filter-pill-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.filter-pill {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--font-head);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: var(--cream2);
+  white-space: nowrap;
+}
+.filter-pill:hover { border-color: var(--border); color: var(--cream); }
+.filter-pill.active {
+  background: rgba(201,164,50,0.12);
+  border-color: var(--gold-dim);
+  color: var(--gold-pale);
+}
+
+/* Type-colour overrides for active filter pills */
+.filter-pill[data-type="Angel"].active      { background: rgba(168,216,255,0.12); border-color: #a8d8ff88; color: #c8ecff; }
+.filter-pill[data-type="Demon"].active      { background: rgba(192,64,64,0.15);   border-color: #c0404088; color: #e88080; }
+.filter-pill[data-type="Planetary"].active  { background: rgba(201,164,50,0.12);  border-color: var(--gold-dim); color: var(--gold-pale); }
+.filter-pill[data-type="Deity"].active      { background: rgba(124,79,208,0.15);  border-color: #7c4fd088; color: #c0a0f0; }
+.filter-pill[data-type="Spirit"].active     { background: rgba(30,123,110,0.15);  border-color: #1e7b6e88; color: #80d8c8; }
+
+/* Sort bar */
+.spirits-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.sort-btns {
+  display: flex;
+  gap: 4px;
+}
+.sort-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-head);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--cream2);
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.sort-btn:hover { border-color: var(--border); color: var(--cream); }
+.sort-btn.active { border-color: var(--gold-dim); color: var(--gold); background: rgba(201,164,50,0.06); }
+.sort-btn .sort-arrow { margin-left: 3px; opacity: 0.6; font-size: 0.7rem; }
+
+.spirits-count {
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  color: var(--cream3);
+  letter-spacing: 0.06em;
+}
+
+/* The beings grid */
+.beings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.being-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.22s, transform 0.18s, box-shadow 0.22s;
+  position: relative;
+}
+.being-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 4px 0 0 4px;
+}
+/* Left accent colours by being type */
+.being-card[data-type="Angel"]::before     { background: #a8d8ff; }
+.being-card[data-type="Demon"]::before     { background: var(--crimson2); }
+.being-card[data-type="Planetary"]::before { background: var(--gold); }
+.being-card[data-type="Deity"]::before     { background: var(--purple2); }
+.being-card[data-type="Spirit"]::before    { background: var(--teal); }
+
+.being-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+.being-card[data-type="Angel"]:hover     { border-color: rgba(168,216,255,0.35); }
+.being-card[data-type="Demon"]:hover     { border-color: rgba(192,64,64,0.35); }
+.being-card[data-type="Planetary"]:hover { border-color: rgba(201,164,50,0.35); }
+.being-card[data-type="Deity"]:hover     { border-color: rgba(124,79,208,0.35); }
+.being-card[data-type="Spirit"]:hover    { border-color: rgba(30,123,110,0.35); }
+.being-card.expanded {
+  border-color: rgba(201,164,50,0.45);
+  box-shadow: var(--glow);
+}
+
+.being-card-head {
+  padding: 13px 14px 11px 17px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.being-name {
+  font-family: var(--font-head);
+  font-size: 0.97rem;
+  color: var(--cream);
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  flex: 1;
+}
+.being-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  align-items: center;
+}
+.being-type-badge {
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.type-badge-Angel     { background: rgba(168,216,255,0.18); color: #c8ecff; border: 1px solid #a8d8ff44; }
+.type-badge-Demon     { background: rgba(192,64,64,0.18);   color: #e88080; border: 1px solid #c0404044; }
+.type-badge-Planetary { background: rgba(201,164,50,0.14);  color: var(--gold-pale); border: 1px solid rgba(201,164,50,0.3); }
+.type-badge-Deity     { background: rgba(124,79,208,0.18);  color: #c0a0f0; border: 1px solid #7c4fd044; }
+.type-badge-Spirit    { background: rgba(30,123,110,0.18);  color: #80d8c8; border: 1px solid #1e7b6e44; }
+
+.being-tradition {
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  color: var(--cream3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.being-rank-pill {
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--cream2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 1px 7px;
+}
+
+/* Expandable detail body */
+.being-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.being-card.expanded .being-body { max-height: 600px; }
+.being-body-inner {
+  padding: 12px 17px 14px;
+  border-top: 1px solid var(--border2);
+}
+.being-detail-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: flex-start;
+}
+.being-detail-label {
+  font-family: var(--font-head);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  min-width: 72px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.being-detail-value {
+  font-size: 0.86rem;
+  color: var(--cream);
+  line-height: 1.5;
+  font-style: italic;
+  flex: 1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════
+     INSTALL BANNER
+     ════════════════════════════════════════ -->
+<div id="install-banner" class="install-banner" role="banner" aria-label="Install app banner">
+  <img src="icon.svg" alt="Grimoire Codex icon" class="banner-icon">
+  <div class="banner-text">
+    <strong>Grimoire Codex</strong>
+    <span>Install for offline access &amp; immersive reading</span>
+  </div>
+  <button id="install-btn" class="banner-install-btn">✦ Install</button>
+  <button id="banner-close" class="banner-close-btn" aria-label="Dismiss banner">✕</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     APP HEADER
+     ════════════════════════════════════════ -->
+<header class="app-header" id="app-header">
+  <img src="icon.svg" alt="" class="header-sigil" aria-hidden="true">
+  <h1 class="app-title">Grimoire Codex</h1>
+  <p class="app-subtitle">Western Esoteric Traditions &amp; Celestial Hierarchies</p>
+</header>
+
+<!-- ════════════════════════════════════════
+     TAB NAVIGATION
+     ════════════════════════════════════════ -->
+<nav class="tab-nav" id="tab-nav" role="tablist" aria-label="Main sections">
+  <button class="tab-btn active" data-tab="overview" role="tab">
+    <span class="tab-num">I.</span>The Codex
+  </button>
+  <button class="tab-btn" data-tab="pgm" role="tab">
+    <span class="tab-num">II.</span>Greek Papyri
+  </button>
+  <button class="tab-btn" data-tab="picatrix" role="tab">
+    <span class="tab-num">III.</span>Picatrix
+  </button>
+  <button class="tab-btn" data-tab="sworn" role="tab">
+    <span class="tab-num">IV.</span>Sworn Book
+  </button>
+  <button class="tab-btn" data-tab="munich" role="tab">
+    <span class="tab-num">V.</span>Munich Manual
+  </button>
+  <button class="tab-btn" data-tab="goetia" role="tab">
+    <span class="tab-num">VI.</span>Ars Goetia
+  </button>
+  <button class="tab-btn" data-tab="enochian" role="tab">
+    <span class="tab-num">VII.</span>Enochian
+  </button>
+  <button class="tab-btn" data-tab="spirits" role="tab">
+    <span class="tab-num">VIII.</span>Spirits Index
+  </button>
+</nav>
+
+<!-- ════════════════════════════════════════
+     MAIN CONTENT
+     ════════════════════════════════════════ -->
+<main class="main-content" id="main-content">
+
+<!-- ─────────────────────────────────────────
+     TAB I — THE CODEX (OVERVIEW)
+     ───────────────────────────────────────── -->
+<section id="tab-overview" class="tab-section active" role="tabpanel">
+  <div class="section-eyebrow">Introductory Survey</div>
+  <h2 class="section-title">The Architecture of the Unseen</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The history of Western esotericism is a testament to the human drive to categorize, command, and commune with the spiritual entities believed to inhabit the unseen dimensions of the cosmos. From the syncretic papyri of Roman Egypt to the sophisticated angelic language of the Elizabethan court, the development of the grimoire tradition reflects a complex evolution of theological, philosophical, and practical magical thought.</p>
+
+  <p class="lore-text mt-16">This codex provides an exhaustive examination of the primary texts defining this tradition — the Greek Magical Papyri, the Sworn Book of Honorius, the Picatrix, the Munich Manual, the Ars Goetia, the Grimorium Verum, and the Enochian system — alongside the hierarchies of angels, demons, and spirits described therein.</p>
+
+  <div class="block-title">⊕ Chronological Traditions</div>
+  <p class="small dim">Click any tradition to expand its summary. Use the tabs above to dive deeper into each system.</p>
+
+  <div class="timeline" id="overview-timeline">
+    <!-- Items injected by JS -->
+  </div>
+
+  <div class="block-title">⊕ Synthesis</div>
+  <div class="info-box">
+    The progression from the Greek Magical Papyri to the Enochian system illustrates a trajectory from <em>syncretic empowerment</em> to a highly structured, hierarchical cosmology. In the PGM, magic is an interreligious system where the practitioner's authority is derived from their ability to identify with diverse deities and harness the spirits of the dead. The medieval tradition introduced the <em>magician as priest</em>, where authority is granted through weeks of religious purification. The Picatrix represents the peak of naturalistic magic, where spirits are stellar forces that can be directed through sympathetic links. Finally, the Enochian system of John Dee represents the ultimate synthesis: a complex, language-based framework that mirrors the structure of the universe itself.
+  </div>
+
+  <div class="block-title">⊕ Consistent Principles Across All Traditions</div>
+  <div class="table-wrap">
+    <table class="grimoire-table">
+      <thead>
+        <tr>
+          <th>Principle</th>
+          <th>Expression Across Traditions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Magic Circles</td><td>From PGM protective formations to Goetic nine-foot circles inscribed with divine names</td></tr>
+        <tr><td>Planetary Timing</td><td>Days, hours, and astrological positions govern when rituals are performed</td></tr>
+        <tr><td>Material Correspondences</td><td>Specific metals, plants, stones, and scents aligned to spiritual forces</td></tr>
+        <tr><td>Divine Authority</td><td>Magicians invoke the names of God or gods as the source of their command over spirits</td></tr>
+        <tr><td>Spiritual Hierarchy</td><td>All systems organize beings into ranked structures with specific offices and powers</td></tr>
+        <tr><td>Personal Guardian</td><td>PGM Paredros → Picatrix Perfect Nature → Sworn Book Beatific Vision → Enochian Holy Guardian Angel</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-overview" placeholder="Record your observations on this tradition…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-overview"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB II — GREEK MAGICAL PAPYRI
+     ───────────────────────────────────────── -->
+<section id="tab-pgm" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">1st century BCE – 5th century CE · Roman Egypt</div>
+  <h2 class="section-title">The Greek Magical Papyri</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The Papyri Graecae Magicae represent a foundational corpus of magical knowledge dating from approximately the 1st century BCE to the 5th century CE, discovered in Egypt. These manuscripts embody a profound religious syncretism, blending Greek, Egyptian, Jewish, Babylonian, and early Christian influences. This period is characterized by the concept of the magician as a "bricoleur" — one who selectively patches together elements from diverse religious currents to create workable spells.</p>
+
+  <div class="block-title">⊕ Key Concepts</div>
+  <div id="pgm-cards">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="block-title">⊕ Ritual Incense Compendium</div>
+  <p class="small dim italic">Each recipe is concealed as the spirits prefer secrecy. Click to reveal the sacred formulae.</p>
+  <div class="incense-grid" id="incense-grid">
+    <!-- Populated by JS -->
+  </div>
+
+  <button class="oracle-btn" id="oracle-btn">
+    <span class="oracle-symbol">☽</span>
+    Consult the Paredros Oracle
+  </button>
+  <div class="oracle-result" id="oracle-result">
+    <div class="or-title">The Paredros Speaks</div>
+    <div id="oracle-text"></div>
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-pgm" placeholder="Record your observations on the Papyri…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-pgm"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB III — THE PICATRIX
+     ───────────────────────────────────────── -->
+<section id="tab-picatrix" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">Ghayat al-Hakim · 11th century Arabic · 1256 Latin Translation</div>
+  <h2 class="section-title">The Picatrix</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The Picatrix is the definitive manual of astrological and talismanic magic, differing from other grimoires in its heavy reliance on Neoplatonic philosophy. Magic, in the Picatrix, is the understanding of how the "One" relates to the multiplicity of existent beings — allowing the magician to draw down celestial forces through the principles of sympathy and correspondence.</p>
+
+  <p class="lore-text mt-16">The Picatrix focuses on the influence of "spirit on body" — the process of creating talismans that anchor the spiritual forces of the planets into material objects. To attract these forces, the magician must utilize corresponding metals, plants, stones, and scents.</p>
+
+  <div class="block-title">⊕ Select a Celestial Body</div>
+  <p class="small dim">Click a planet to reveal its full correspondence system from the Picatrix.</p>
+
+  <div class="planet-grid" id="planet-grid">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="planet-detail-panel" id="planet-detail">
+    <!-- Populated by JS on planet click -->
+  </div>
+
+  <div class="block-title">⊕ The Perfect Nature</div>
+  <div class="info-box">
+    The practitioner of the Picatrix may also invoke their <strong style="color:var(--gold)">Perfect Nature</strong> — a personal spiritual guardian that represents the magician's highest self. Acting as a guide through the planetary spheres, this figure bridges the individual soul with the cosmic intelligence of the stars. It is contacted through the creation of "confections" of planetary spirits, blended incense, and properly timed ritual invocations.
+  </div>
+
+  <div class="block-title">⊕ Talismanic Construction</div>
+  <p class="lore-text">The construction of a talisman in the Picatrix is a precise art requiring knowledge of the motion of the celestial spheres. A talisman created at a random time is merely jewelry, lacking any magical or spiritual charge. The magician must wait for the relevant planet to be astrologically emphasized — such as being in its own sign or "face," and strong in the chart. Timing is determined by electional astrology: the ancient art of choosing the most auspicious moment.</p>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-picatrix" placeholder="Record your observations on planetary magic…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-picatrix"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB IV — THE SWORN BOOK
+     ───────────────────────────────────────── -->
+<section id="tab-sworn" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">Liber Juratus Honorii · Late 13th Century</div>
+  <h2 class="section-title">The Sworn Book of Honorius</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The Sworn Book of Honorius is one of the oldest and most influential texts of medieval magic. Framed as a response to intense persecution by religious authorities, it purports to preserve the secret magic of King Solomon. The text is defined by its extreme secrecy and a severe oath that owners take to prevent the knowledge from falling into the hands of the unworthy.</p>
+
+  <div class="block-title">⊕ The Sigillum Dei Aemeth</div>
+  <p class="small dim">The central tool of the Sworn Book — a divine seal of immense power. Click the seal to reveal its components.</p>
+
+  <div class="sigillum-wrap">
+    <!-- SVG Sigillum Dei -->
+    <svg class="sigillum-svg" id="sigillum-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-label="Sigillum Dei Aemeth - click to reveal components">
+      <!-- Background -->
+      <circle cx="150" cy="150" r="148" fill="#0e0b1e" stroke="#c9a432" stroke-width="2"/>
+      <!-- Outer ring with divine names -->
+      <circle cx="150" cy="150" r="138" fill="none" stroke="rgba(201,164,50,0.3)" stroke-width="1"/>
+      <circle cx="150" cy="150" r="125" fill="none" stroke="#c9a432" stroke-width="1.5" stroke-dasharray="4,6"/>
+      <!-- Heptagon (7-sided, in blue-silver) -->
+      <polygon points="150,25 248,80 248,220 150,275 52,220 52,80" fill="none" stroke="#9ab8d8" stroke-width="1.5" opacity="0.7"/>
+      <!-- Heptagram (7-pointed star) -->
+      <polygon points="150,25 221,236 52,120 248,120 79,236" fill="rgba(100,140,220,0.06)" stroke="#9ab8d8" stroke-width="1.2" opacity="0.6"/>
+      <!-- Green field areas -->
+      <circle cx="150" cy="150" r="75" fill="rgba(30,100,60,0.08)" stroke="rgba(30,100,60,0.3)" stroke-width="1"/>
+      <!-- Pentagram (in red/crimson) -->
+      <polygon points="150,80 193,210 85,130 215,130 107,210" fill="rgba(139,26,26,0.1)" stroke="#8b1a1a" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Center cross -->
+      <line x1="150" y1="130" x2="150" y2="170" stroke="#c9a432" stroke-width="1.5"/>
+      <line x1="130" y1="150" x2="170" y2="150" stroke="#c9a432" stroke-width="1.5"/>
+      <!-- Center circle -->
+      <circle cx="150" cy="150" r="18" fill="#1a0f30" stroke="#c9a432" stroke-width="1.5"/>
+      <!-- AGLA text -->
+      <text x="150" y="156" text-anchor="middle" font-family="Cinzel, serif" font-size="9" fill="#c9a432" letter-spacing="3">AGLA</text>
+      <!-- Outer divine names (rotated around the circle) -->
+      <text transform="rotate(-90,150,150) translate(0,-120)" x="150" y="150" text-anchor="middle" font-family="Cinzel, serif" font-size="7" fill="rgba(201,164,50,0.6)" letter-spacing="1">ELY · ELOY · CHRIST · SOTHER · ADONAY</text>
+      <!-- Angel names on heptagon vertices -->
+      <text x="150" y="20" text-anchor="middle" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">MICHAEL</text>
+      <text x="256" y="82" text-anchor="start" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">GABRIEL</text>
+      <text x="256" y="228" text-anchor="start" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">RAPHAEL</text>
+      <text x="150" y="292" text-anchor="middle" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">ANAEL</text>
+      <text x="38" y="228" text-anchor="end" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">SAMAEL</text>
+      <text x="38" y="82" text-anchor="end" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">ZADKIEL</text>
+      <text x="80" y="148" text-anchor="end" font-family="Cinzel, serif" font-size="6.5" fill="#9ab8d8" opacity="0.8">CASSIEL</text>
+      <!-- Animated glow pulse -->
+      <circle cx="150" cy="150" r="140" fill="none" stroke="rgba(201,164,50,0.15)" stroke-width="3">
+        <animate attributeName="stroke-opacity" values="0.15;0.4;0.15" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="140;143;140" dur="3s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <div class="sigillum-hint" id="sigillum-hint">☞ Click the seal to reveal its structure</div>
+    <div class="sigillum-legend" id="sigillum-legend">
+      <h4>Seal Components</h4>
+      <div class="sig-row"><div class="sig-key">Center</div><div class="sig-val">The word AGLA — a protective acronym meaning "Thou art mighty forever, O Lord." Surrounded by a Greek Tau cross.</div></div>
+      <div class="sig-row"><div class="sig-key">Red Star</div><div class="sig-val">Pentagram enclosing five names of God: Ely, Eloy, Christ, Sother, Adonay.</div></div>
+      <div class="sig-row"><div class="sig-key">Blue Form</div><div class="sig-val">Heptagon and heptagram. The seven vertices bear the names of the planetary angels: Michael, Gabriel, Raphael, Anael, Samael, Zadkiel, and Cassiel.</div></div>
+      <div class="sig-row"><div class="sig-key">Green Field</div><div class="sig-val">The remaining areas are green, symbolizing the living power of God and the animating spirit.</div></div>
+      <div class="sig-row"><div class="sig-key">Outer Ring</div><div class="sig-val">Sequences of divine names linked to specific angels: "La-ya-ly," "Na-ra-th," "Ly-bar-re."</div></div>
+    </div>
+  </div>
+
+  <div class="block-title">⊕ Planetary Angelic Hierarchy</div>
+  <p class="small dim">Seven great angels who govern the spheres and days of the week.</p>
+  <div class="angel-pills" id="angel-pills">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="block-title">⊕ The Path to the Beatific Vision</div>
+  <p class="lore-text">The ritual to attain the divine vision is long and arduous, requiring weeks of fasting, abstinence, ritual purity, and nearly incessant prayer. The practitioner must attend multiple masses and preserve moral integrity before entering a secluded "circle of stones" to perform the final invocations. If successful, the magician is said to be able to communicate with holy angels and control all elements, as well as aerial, earthly, and infernal spirits.</p>
+
+  <div class="block-title">⊕ The Bond Against Persecution</div>
+  <div class="info-box">
+    The Sworn Book aggressively counters anti-magic hysteria, arguing that the persecution of magicians is actually inspired by <em>demons who fear the divine art</em>. The magician, in this framing, is not a servant of evil but a pious practitioner who has achieved such mastery of the divine that infernal powers seek to have them destroyed. The text frames itself as a survival manual for sacred knowledge under siege.
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-sworn" placeholder="Record your observations on the Sworn Book…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-sworn"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB V — THE MUNICH MANUAL
+     ───────────────────────────────────────── -->
+<section id="tab-munich" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">Clm 849 · 15th Century Latin · The Clerical Underground</div>
+  <h2 class="section-title">Munich Manual of Demonic Magic</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The Munich Manual is a fascinating artifact of the "clerical underground" — a group of educated men who adapted their theological training for necromantic purposes. Largely concerned with demonology and necromancy, the manual provides instructions for summoning and commanding spirits to achieve practical, and often transgressive, goals.</p>
+
+  <p class="lore-text mt-16">The ritual space in the Munich Manual is protected by more than forty illustrations of magic circles, drawn with a consecrated knife while repeating names of God: AGLA, TETRAGRAMMATON, ADONAI, and TZABAOTH. One section, the "Bond of Solomon," provides the specific ritual by which demons may be bound to act as guardians or supply treasure.</p>
+
+  <div class="block-title">⊕ Ritual Categories</div>
+  <p class="small dim">The rituals are organized by the nature of their intended effect. Click each to explore.</p>
+  <div id="ritual-categories">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="block-title">⊕ The Adversarial Spirits</div>
+  <p class="small dim">Eleven demons of the Munich Manual — each with specific powers and offices. Click to explore.</p>
+  <div class="munich-demons" id="munich-demons">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="block-title">⊕ Notable Instruments of Divination</div>
+  <div class="table-wrap">
+    <table class="grimoire-table">
+      <thead>
+        <tr>
+          <th>Instrument</th>
+          <th>Spirit</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mirror of Floron</td>
+          <td>Floron (Duke)</td>
+          <td>A specialized magic mirror created for divination, allowing the operator to see across the world and into hidden places.</td>
+        </tr>
+        <tr>
+          <td>First Mirror of Lilith</td>
+          <td>Lilith</td>
+          <td>A mirror adorned with magical text — one of the only surviving medieval invocations for working with Lilith. Used for divinatory sight.</td>
+        </tr>
+        <tr>
+          <td>The Bond of Solomon</td>
+          <td>All demons</td>
+          <td>A specific ritual by which demons may be bound into service as guardians or compelled to supply hidden treasures.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-munich" placeholder="Record your observations on the Munich Manual…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-munich"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB VI — ARS GOETIA
+     ───────────────────────────────────────── -->
+<section id="tab-goetia" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">The Lemegeton · Lesser Key of Solomon · 17th Century</div>
+  <h2 class="section-title">The Ars Goetia</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">The Ars Goetia contains a catalog of 72 demons said to have been bound by King Solomon in a brass vessel. The spirits are organized into a strict hierarchy based on noble ranks, each associated with a planetary metal and a specific number of legions. The required materials for evocation include a nine-foot magic circle inscribed with sacred names, a magical triangle placed two feet away, and a brass vessel sealed with the Secret Seal of Solomon.</p>
+
+  <div class="rank-legend" id="rank-legend">
+    <!-- Populated by JS -->
+  </div>
+
+  <button class="summon-btn" id="summon-btn">
+    ⚡ Summon a Random Spirit
+  </button>
+
+  <div class="bookmark-counter">
+    <span>✦</span> <span id="bookmark-count">0</span> spirits marked in your grimoire
+  </div>
+
+  <div class="goetia-controls">
+    <input type="search" class="goetia-search" id="goetia-search"
+      placeholder="Search by name or power…" aria-label="Search demons">
+    <div class="rank-filter" id="rank-filter">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <div class="goetia-count" id="goetia-count">Showing all 72 spirits</div>
+  <div class="demon-grid" id="demon-grid">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-goetia" placeholder="Record your observations on the Goetia…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-goetia"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB VII — ENOCHIAN
+     ───────────────────────────────────────── -->
+<section id="tab-enochian" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">John Dee &amp; Edward Kelley · Late 16th Century · Elizabethan England</div>
+  <h2 class="section-title">The Enochian System</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">In the late 16th century, the court astrologer John Dee and the seer Edward Kelley developed a unique system of magic they claimed was dictated to them by angels — an "Enochian" system characterized by its own alphabet, grammar, and syntax, said to have been last known by the biblical patriarch Enoch. The system is focused on an apocalyptic vision of divine governance and the exploration of spiritual realms.</p>
+
+  <p class="lore-text mt-16">The magicians used 48 "Keys" or "Calls" — recitations in the Enochian language — to open the gates of the Watchtowers and Aethyrs. These calls were believed to have the power to "herald the coming of the Apocalypse" and change the political structure of Europe.</p>
+
+  <div class="enochian-subtabs" id="enochian-subtabs">
+    <button class="enochian-stab active" data-panel="alphabet">The Alphabet</button>
+    <button class="enochian-stab" data-panel="watchtowers">The Watchtowers</button>
+    <button class="enochian-stab" data-panel="aethyrs">The 30 Aethyrs</button>
+    <button class="enochian-stab" data-panel="tools">Sacred Tools</button>
+  </div>
+
+  <!-- ALPHABET PANEL -->
+  <div class="enochian-panel active" id="panel-alphabet">
+    <p class="small dim italic">The Enochian language contains 21 unique characters. Hover any letter to see its properties.</p>
+    <div class="enochian-alpha-grid" id="alpha-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- WATCHTOWERS PANEL -->
+  <div class="enochian-panel" id="panel-watchtowers">
+    <p class="small dim italic">The Great Table is composed of four Elemental Tablets or Watchtowers, corresponding to the four directions. Click each to expand.</p>
+    <div class="watchtower-grid" id="watchtower-grid">
+      <!-- Populated by JS -->
+    </div>
+    <div class="info-box mt-16">
+      The Watchtowers are connected by the <strong style="color:var(--gold)">Tablet of Union</strong>, also known as the Black Cross, which embodies the element of Spirit. It provides the names of the "Three Holy Names" of the Great Central Cross. Each Watchtower is occupied by a hierarchy: Three Holy Names, Six Seniors, Kerubim, and Lesser Angels governing specific sub-quadrants.
+    </div>
+  </div>
+
+  <!-- AETHYRS PANEL -->
+  <div class="enochian-panel" id="panel-aethyrs">
+    <p class="small dim italic">Beyond the Watchtowers lie the Thirty Aethyrs, which enclose each other like the layers of an onion. Magicians document their ascent from TEX (30th, closest to material reality) to LIL (1st, the highest spiritual realm).</p>
+    <div class="aethyr-list" id="aethyr-list">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- SACRED TOOLS PANEL -->
+  <div class="enochian-panel" id="panel-tools">
+    <p class="lore-text">Enochian magic involves the setup of a dedicated temple space with several specialized tools, each crafted according to direct angelic instructions communicated through the scrying sessions of Dee and Kelley.</p>
+    <div class="table-wrap">
+      <table class="grimoire-table">
+        <thead>
+          <tr><th>Instrument</th><th>Material &amp; Description</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Holy Table of Practice</td>
+            <td>Fine-grained, heavy wood (cedar or laurel); painted with gold letters on a gold background between two blue lines</td>
+            <td>Acts as an occult mandala visualizing the entire cosmic hierarchy; serves as the foundation of the working space</td>
+          </tr>
+          <tr>
+            <td>Sigillum Dei Aemeth</td>
+            <td>A large wax disc, a modified version of the Seal from the Sworn Book of Honorius</td>
+            <td>Placed at the center of the Holy Table; concentrates divine authority and protects the operation</td>
+          </tr>
+          <tr>
+            <td>Wax Seals (Sigillum)</td>
+            <td>Four smaller wax seals, each identical to the central Sigillum Dei</td>
+            <td>Placed under each leg of the Holy Table to protect it from earthly influences and ground the entire structure</td>
+          </tr>
+          <tr>
+            <td>Seven Ensigns of Creation</td>
+            <td>Seven metal talismans arranged on the table's surface</td>
+            <td>Represent the seven planets and their governing angels, integrating the Picatrix planetary system into Enochian cosmology</td>
+          </tr>
+          <tr>
+            <td>The Scrying Stone</td>
+            <td>A crystal ball or obsidian mirror (Dee used an Aztec obsidian mirror)</td>
+            <td>Placed on top of the central Sigillum Dei Aemeth; the seer Edward Kelley gazed into it to receive angelic visions</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-enochian" placeholder="Record your observations on the Enochian system…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-enochian"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────
+     TAB VIII — SPIRITS & BEINGS INDEX
+     ───────────────────────────────────────── -->
+<section id="tab-spirits" class="tab-section" role="tabpanel">
+  <div class="section-eyebrow">Cross-Tradition Reference</div>
+  <h2 class="section-title">Spirits &amp; Beings Index</h2>
+  <div class="section-divider"></div>
+
+  <p class="lore-text">An exhaustive index of every named entity across all seven traditions — angels, demons, planetary spirits, deities, and other spiritual beings. Search, filter by type or tradition, and sort in any order. Click any being to reveal their full description.</p>
+
+  <div class="spirits-controls">
+    <!-- Search -->
+    <div class="spirits-search-wrap">
+      <span class="search-icon">✦</span>
+      <input type="search" class="spirits-search" id="spirits-search"
+        placeholder="Search by name, power, tradition…" aria-label="Search all spirits and beings">
+    </div>
+
+    <!-- Type filter -->
+    <div class="spirits-filter-row">
+      <span class="filter-label">Type</span>
+      <div class="filter-pill-group" id="type-filter">
+        <button class="filter-pill active" data-type="all">All Beings</button>
+        <button class="filter-pill" data-type="Angel">Angels</button>
+        <button class="filter-pill" data-type="Demon">Demons</button>
+        <button class="filter-pill" data-type="Planetary">Planetary Spirits</button>
+        <button class="filter-pill" data-type="Deity">Deities &amp; Daimones</button>
+        <button class="filter-pill" data-type="Spirit">Other Spirits</button>
+      </div>
+    </div>
+
+    <!-- Tradition filter -->
+    <div class="spirits-filter-row">
+      <span class="filter-label">Source</span>
+      <div class="filter-pill-group" id="tradition-filter">
+        <button class="filter-pill active" data-trad="all">All</button>
+        <button class="filter-pill" data-trad="PGM">Greek Papyri</button>
+        <button class="filter-pill" data-trad="Picatrix">Picatrix</button>
+        <button class="filter-pill" data-trad="Sworn Book">Sworn Book</button>
+        <button class="filter-pill" data-trad="Munich Manual">Munich Manual</button>
+        <button class="filter-pill" data-trad="Ars Goetia">Ars Goetia</button>
+        <button class="filter-pill" data-trad="Grimorium Verum">Grimorium Verum</button>
+        <button class="filter-pill" data-trad="Enochian">Enochian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sort + count bar -->
+  <div class="spirits-sort-bar">
+    <div class="spirits-count" id="spirits-count">Loading…</div>
+    <div class="sort-btns" id="sort-btns">
+      <button class="sort-btn active" data-sort="name-asc">Name <span class="sort-arrow">↑</span></button>
+      <button class="sort-btn" data-sort="name-desc">Name <span class="sort-arrow">↓</span></button>
+      <button class="sort-btn" data-sort="type">Type</button>
+      <button class="sort-btn" data-sort="tradition">Source</button>
+    </div>
+  </div>
+
+  <!-- Results grid -->
+  <div class="beings-grid" id="beings-grid"></div>
+
+  <div class="notes-section">
+    <div class="notes-label">✦ Your Annotations</div>
+    <textarea class="notes-field" id="notes-spirits" placeholder="Record your comparative observations across traditions…" rows="4"></textarea>
+    <div class="notes-saved" id="notes-saved-spirits"></div>
+  </div>
+</section>
+
+</main><!-- end main-content -->
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const TRADITIONS = [
+  { date: 'c. 1 BCE – 5 CE', name: 'Greek Magical Papyri', tab: 'pgm', desc: 'The foundational syncretist corpus from Roman Egypt — blending Greek, Egyptian, Jewish, Babylonian, and early Christian influences. The practitioner is a "bricoleur," patching together spells from diverse religious currents. Features the Paredros (spiritual assistant) and the concept of the personal Daimon.' },
+  { date: 'c. 11th Century', name: 'The Picatrix', tab: 'picatrix', desc: 'The definitive manual of astrological and talismanic magic, originally written in Arabic as Ghayat al-Hakim. Deeply rooted in Neoplatonic cosmology, it teaches that the magician can draw celestial forces into material objects through the sympathetic links between metals, plants, stones, and stars.' },
+  { date: 'c. Late 13th Century', name: 'Sworn Book of Honorius', tab: 'sworn', desc: 'One of the oldest texts of medieval magic, framed as a survival guide for sacred knowledge under religious persecution. Features the Sigillum Dei — an elaborate divine seal — and the goal of achieving the Beatific Vision: direct communion with God and his angels.' },
+  { date: 'c. 15th Century', name: 'Munich Manual', tab: 'munich', desc: 'A Latin manuscript of the "clerical underground" — educated men who used their theological training for necromantic ends. Contains one of the only surviving medieval invocations to Lilith and provides instructions for summoning eleven named demonic spirits.' },
+  { date: 'c. 17th Century (roots earlier)', name: 'Ars Goetia', tab: 'goetia', desc: 'The first book of the Lemegeton (Lesser Key of Solomon). Contains a catalog of 72 demons bound by King Solomon, each assigned a noble rank, specific legions, and a unique set of powers. Evocation requires a nine-foot magic circle and a brass vessel sealed with the Secret Seal of Solomon.' },
+  { date: 'c. 1517 (attributed)', name: 'Grimorium Verum', tab: 'goetia', desc: 'A later, simplified grimoire focused on a purely infernal hierarchy led by Lucifer, Beelzebub, and Astaroth. Features Scirlin — a unique messenger spirit who can compel all other spirits to appear — and the use of virgin parchment inscribed with the blood of animals.' },
+  { date: 'c. 1582–1589', name: 'The Enochian System', tab: 'enochian', desc: 'Developed by John Dee and Edward Kelley through angelic communication. Features its own complete language and alphabet, the Great Table of celestial hierarchy, four Elemental Watchtowers, and thirty Aethyrs — spiritual planes ascending from the material world to the highest divine realm.' },
+];
+
+const PGM_CONCEPTS = [
+  { title: 'The Paredros — Spiritual Assistant', body: 'Unlike later medieval traditions that focus on commanding legions of demons, the PGM practitioner often seeks to acquire a permanent supernatural assistant — a god, daemon, or the spirit of a deceased person — who will perform tasks, provide information, and act as an intermediary to the divine. One common method involves the ritual harnessing of a spirit of one who died violently, using remains to reassemble and reanimate them.' },
+  { title: 'The Idios Daimon — Personal Spirit', body: 'The PGM introduces the concept of the idios daimon, or personal daimon — an internal spiritual companion described as the "own daimon" or "self-daimon." The magician must connect with this figure to achieve systasis, a state of union with the divine, by first making contact with the astrological rulers of the day and hour, and the local genius loci.' },
+  { title: 'Voces Magicae — The Words of Power', body: 'Ritual recitations in the PGM frequently employ voces magicae — often corrupted or shorthand forms of divine names from multiple languages, used as vocal vibrations to compel spirits. These include names such as "IAEOBAPHRENEMOUN" and "IARBATHA," shorthand for deities spanning Greek, Hebrew, and Egyptian traditions.' },
+  { title: 'Syncretism — The Interreligious System', body: 'The PGM does not present a single unified hierarchy. Instead, deities like Zeus, Hermes, Apollo, and Aphrodite are invoked alongside Egyptian gods like Thoth (as Hermes Trismegistus) and Jewish figures like Iao (Yahweh). Magic here is explicitly "interreligious" — the practitioner\'s authority comes from their ability to identify with and command across multiple divine systems simultaneously.' },
+];
+
+const INCENSE_DATA = [
+  { entity: 'Hekate', purpose: 'Invocation', ingredients: 'Frankincense, myrrh, black storax, bay laurel, rue, and belladonna — crafted during the Dark Moon, addressing her as "triple-headed goddess of the underworld."' },
+  { entity: 'Hekate', purpose: 'Love Spell', ingredients: 'Ethiopian cumin and the fat of a dappled virgin goat, burned on an earthen censer on a lofty roof. Formula: "I burn for you this spice."' },
+  { entity: 'Helios', purpose: 'Relationship', ingredients: 'Cassia, frankincense, myrrh, and the "seven flowers of the stars": rose, lotus, narcissus, white lily, erephyllinon, gillflower, and marjoram — mixed with wine. Accompanied by "IAEOBAPHRENEMOUN" and "IARBATHA."' },
+  { entity: 'Beneficent Offering', purpose: 'Success', ingredients: 'Uncut frankincense, bay, myrtle, fruit pit, stavesacre, cinnamon leaf, and kostos — blended with Mendesian wine and honey. For general success and positive spiritual alignment.' },
+  { entity: 'Coercive Offering', purpose: 'Compulsion', ingredients: 'Field mouse, fat of a virgin dappled goat, dog-faced baboon material, ibis egg, river crab, moon beetle, wormwood, and garlic — blended with vinegar. For binding and compulsion rituals.' },
+];
+
+const ORACLE_READINGS = [
+  { response: 'The Paredros speaks of an untimely spirit dwelling at the crossroads. Seek it where earth meets water, in the liminal hours between midnight and dawn. Bring Syrian myrrh and black kyphi, and speak the name thrice in the language of birds.' },
+  { response: 'Your idios daimon stirs beneath the veil of Saturn. Today is not a day for compulsion — it is a day for listening. Light frankincense and write upon lead: your question, reversed. Drop it in still water before dawn.' },
+  { response: 'The stars align for the Helios working. The seventh hour of the day carries the power of gold and lions. Craft your request on papyrus, seal it with red wax. The solar daimon will convey it upward through the spheres.' },
+  { response: 'A spirit of the restless dead circles your working. It seeks acknowledgment before it will serve. Light a lamp for the nameless departed, speak of their life, and ask — do not command. Humility unlocks what force cannot.' },
+  { response: 'The voces magicae must be spoken tonight: ABLANATHANALBA AKRAMMACHAMAREI IAEOBAPHRENEMOUN. Speak them into a vessel of water beneath the open sky. The syllables carry the memory of the primal language, before the gods took their separate names.' },
+  { response: 'Hekate stands at the threshold. The way between worlds is thinner than it appears. Your offering should include rue, belladonna, and the smoke of juniper wood. She responds not to petitions but to recognition — acknowledge what she already is.' },
+];
+
+const PLANETS = [
+  { key: 'saturn',  symbol: '♄', name: 'Saturn',  day: 'Saturday',  color: '#9aa8b8', nature: 'Cold, sterile, mournful; governs time and endings', metals: 'Lead, iron', plants: 'Oak, carob, cumin, onion, black hellebore', animals: 'Black camels, wolves, pigs, owls, bats', colors: 'Black, gray, deep brown', scents: 'Wisteria, licorice, aloe, myrrh', talisman: 'Created when Saturn is strong and well-aspected; used for longevity, property, hidden things, and binding enemies' },
+  { key: 'jupiter', symbol: '♃', name: 'Jupiter', day: 'Thursday',  color: '#b8d4e8', nature: 'Growing power, source of religions, law, and abundance', metals: 'Tin', plants: 'Nutmeg, cloves, wheat, fig, hyacinth', animals: 'Eagles, stags, sheep, whales, peacocks', colors: 'Blue, purple, sky blue', scents: 'Saffron, frankincense, mastic, storax', talisman: 'Created when Jupiter is exalted; used for prosperity, legal success, honors, and divine favor' },
+  { key: 'mars',    symbol: '♂', name: 'Mars',    day: 'Tuesday',   color: '#c04040', nature: 'Courage, victory, protection, conflict, and martial power', metals: 'Iron, steel', plants: 'Garlic, mustard, nettles, rue, harmful trees', animals: 'Horses, dogs, vultures, wolves, scorpions', colors: 'Red, orange-red', scents: 'Lignum aloes, euphorbium, bdellium', talisman: 'Created when Mars is favorably placed; used for victory in war, protection, courage, and destruction of enemies' },
+  { key: 'sun',     symbol: '☉', name: 'Sun',     day: 'Sunday',    color: '#c9a432', nature: 'Wealth, authority, health, vitality, and divine illumination', metals: 'Gold', plants: 'Laurel, sunflower, vine, frankincense tree, peony', animals: 'Lions, eagles, cocks, griffins, heliodorus', colors: 'Gold, yellow, amber', scents: 'Mastic, saffron, ambergris, cinnamon', talisman: 'Created when the Sun is in its dignity; used for fame, authority, health, and illuminating hidden truths' },
+  { key: 'venus',   symbol: '♀', name: 'Venus',   day: 'Friday',    color: '#d4956a', nature: 'Love, passion, friendship, beauty, music, and sensual delight', metals: 'Copper, bronze', plants: 'Roses, lilies, apples, saffron, myrtle, aloes', animals: 'Doves, swans, rabbits, cats, she-goats', colors: 'White, green, sky blue', scents: 'Saffron, musk, ambergris, rose, jasmine', talisman: 'Created when Venus is in Taurus or Libra; used for love, harmony, beauty, and reconciliation' },
+  { key: 'mercury', symbol: '☿', name: 'Mercury', day: 'Wednesday', color: '#8fa8a0', nature: 'Knowledge, business, logic, communication, and occult science', metals: 'Quicksilver, alloys', plants: 'Parsley, hazel, cinnamon, mandrake, fern', animals: 'Monkeys, foxes, parrots, weasels, ibis', colors: 'Mixed, variegated, gray', scents: 'Cinnamon, mastic, storax, cassia', talisman: 'Created when Mercury is in Virgo or Gemini; used for learning, eloquence, trade, divination, and magic itself' },
+  { key: 'moon',    symbol: '☽', name: 'Moon',    day: 'Monday',    color: '#c8d8e8', nature: 'Prosperity, growth, change, cycles, and mediation between worlds', metals: 'Silver', plants: 'Water lilies, cabbage, myrtle, white willow, lotus', animals: 'Cats, owls, crabs, sea-creatures, white horses', colors: 'Silver, white, pale yellow', scents: 'Myrtle, white sandalwood, camphor, aloes', talisman: 'Created at the Full Moon in the Moon\'s mansion; used for fertility, travel by water, revealing hidden things, and prophetic dreams' },
+];
+
+const ANGELS = [
+  { name: 'Michael',  planet: 'Sun',     day: 'Sunday',    power: 'Illumination, protection, solar authority' },
+  { name: 'Gabriel',  planet: 'Moon',    day: 'Monday',    power: 'Revelation, dreams, lunar tides and cycles' },
+  { name: 'Samael',   planet: 'Mars',    day: 'Tuesday',   power: 'Strength, conflict, martial victory' },
+  { name: 'Raphael',  planet: 'Mercury', day: 'Wednesday', power: 'Healing, travel, communication, divine knowledge' },
+  { name: 'Zadkiel',  planet: 'Jupiter', day: 'Thursday',  power: 'Abundance, mercy, law, and divine grace' },
+  { name: 'Anael',    planet: 'Venus',   day: 'Friday',    power: 'Love, beauty, harmony, and sensual arts' },
+  { name: 'Cassiel',  planet: 'Saturn',  day: 'Saturday',  power: 'Time, fate, isolation, and hidden depth' },
+];
+
+const MUNICH_CATEGORIES = [
+  {
+    title: 'Illusionist Rituals', symbol: '⌬',
+    intro: 'These rituals create spectacular "glamours" — phantom images and complete illusions that appear to be real. They are conjurations of appearance rather than substance.',
+    examples: 'A great banquet materializes at a table from nothing; phantom horses and riders march past; an entire castle appears on a hill, complete with banners, then vanishes after the working. The demons involved are typically those associated with illusion and the manipulation of the visible world.'
+  },
+  {
+    title: 'Psychological Rituals', symbol: '☽',
+    intro: 'These rituals manipulate the emotions, will, and mental state of other people — making the manual one of the most ethically complex texts of its era.',
+    examples: 'Winning the love of a woman who is indifferent; gaining political sway over a ruler or lord; inducing states of "madness" in an enemy; causing someone to be overcome with admiration, fear, or devotion. The manual treats the human mind as a territory to be influenced by the same principles used to affect the physical world.'
+  },
+  {
+    title: 'Divinatory Rituals', symbol: '◎',
+    intro: 'These rituals use spirit-charged instruments — particularly mirrors — to access hidden information across space and time.',
+    examples: 'The Mirror of Floron allows the operator to see across the world in real time. The First Mirror of Lilith, adorned with magical text, reveals secrets of the past and future. These are the most structured rituals in the manual, requiring meticulous preparation of the mirror over days or weeks.'
+  },
+];
+
+const MUNICH_DEMONS = [
+  { name: 'Satan', rank: 'King', power: 'Supreme adversarial authority; invoked in the most complex and dangerous ceremonies.' },
+  { name: 'Lilith', rank: 'Queen of Night', power: 'Divination through the First Mirror; governs dreams and nocturnal visions.' },
+  { name: 'Astaroth', rank: 'Grand Duke', power: 'Reveals hidden things; teaches liberal sciences; shares in the Goetic tradition.' },
+  { name: 'Valac', rank: 'President', power: 'Discovers treasures and the locations of serpents.' },
+  { name: 'Samael', rank: 'Prince', power: 'Commands aerial forces; shares planetary rulership with Mars.' },
+  { name: 'Barbarus', rank: 'Count / Duke', power: 'Guardian of hidden knowledge; opens access to concealed information.' },
+  { name: 'Cason', rank: 'Duke', power: 'Answers questions about the past and future.' },
+  { name: 'Otius', rank: 'President / Count', power: 'Provides favor and elevated social status.' },
+  { name: 'Curson', rank: 'King', power: 'Commands spirits to act as personal protectors.' },
+  { name: 'Gaeneron', rank: 'Duke', power: 'Associated with illusion and the manipulation of appearances.' },
+  { name: 'Floron', rank: 'Duke', power: 'The keeper of the divinatory mirror; reveals what is happening anywhere in the world.' },
+];
+
+const DEMONS = [
+  {id:1, name:"Bael", rank:"King", legions:66, metal:"Gold", planet:"Sun", powers:"Grants invisibility to the operator; rules the East", appearance:"Cat, toad, man, or all three combined simultaneously"},
+  {id:2, name:"Agares", rank:"Duke", legions:31, metal:"Copper", planet:"Venus", powers:"Teaches all languages and dialects; causes earthquakes; returns runaways", appearance:"Old man riding a crocodile, carrying a hawk"},
+  {id:3, name:"Vassago", rank:"Prince", legions:26, metal:"Quicksilver", planet:"Mercury", powers:"Declares things past and future; finds lost and hidden things; of a good nature", appearance:"Similar form to Agares, but benevolent in disposition"},
+  {id:4, name:"Gamigin", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Teaches liberal sciences; speaks of souls departed in sin on request", appearance:"Small horse or donkey; later takes human form"},
+  {id:5, name:"Marbas", rank:"President", legions:36, metal:"Quicksilver", planet:"Mercury", powers:"Answers questions about hidden things; causes and cures disease; teaches mechanical arts", appearance:"Great lion; later transforms into a man"},
+  {id:6, name:"Valefor", rank:"Duke", legions:10, metal:"Copper", planet:"Venus", powers:"Makes men good thieves; tempts them to steal and tests their loyalty", appearance:"Lion with the head of a donkey, braying as it speaks"},
+  {id:7, name:"Amon", rank:"Marquis", legions:40, metal:"Silver", planet:"Moon", powers:"Procures love; reconciles friends and foes; tells things past and future", appearance:"Wolf with serpent's tail; later a man with raven's head, vomiting flames"},
+  {id:8, name:"Barbatos", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Understands bird and animal voices; breaks enchantments over treasure; tells of past and future", appearance:"Man with four noble kings and their soldiers attending him"},
+  {id:9, name:"Paimon", rank:"King", legions:200, metal:"Gold", planet:"Sun", powers:"Teaches all sciences, arts, and secrets; grants dignity and good familiars; reveals all things", appearance:"Man with feminine face on a dromedary, wearing a golden crown, preceded by roaring trumpets"},
+  {id:10, name:"Buer", rank:"President", legions:50, metal:"Quicksilver", planet:"Mercury", powers:"Teaches philosophy, logic, and virtues of herbs; heals all distempers in men", appearance:"Star shape with five legs, walking like a wheel"},
+  {id:11, name:"Gusion", rank:"Duke", legions:40, metal:"Copper", planet:"Venus", powers:"Discerns past, present, and future; answers any question; reconciles friendships", appearance:"A xenopilus — a shape-changer of extraordinary versatility"},
+  {id:12, name:"Sitri", rank:"Prince", legions:60, metal:"Quicksilver", planet:"Mercury", powers:"Inflames men and women with desire for one another; causes them to appear naked", appearance:"Leopard's head with griffin's wings; later transforms into a beautiful man"},
+  {id:13, name:"Beleth", rank:"King", legions:85, metal:"Gold", planet:"Sun", powers:"Causes love between men and women; terrible and powerful upon arrival", appearance:"Riding a pale horse, with trumpets and music sounding magnificently before him"},
+  {id:14, name:"Leraje", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Causes great battles and contests; putrefies wounds made by arrows", appearance:"A gallant archer clothed entirely in green"},
+  {id:15, name:"Eligos", rank:"Duke", legions:60, metal:"Copper", planet:"Venus", powers:"Discovers hidden things; knows of wars and how soldiers will meet; gains love of lords", appearance:"Handsome knight bearing lance, pennant, and scepter; sometimes a serpent"},
+  {id:16, name:"Zepar", rank:"Duke", legions:26, metal:"Copper", planet:"Venus", powers:"Causes women to love men; makes women barren", appearance:"Dressed in red apparel and armor, martial in bearing"},
+  {id:17, name:"Botis", rank:"President", legions:60, metal:"Quicksilver", planet:"Mercury", powers:"Tells past and future; reconciles friends and foes", appearance:"A viper; later a man with great teeth and horns, a sword in hand"},
+  {id:18, name:"Bathin", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Knows virtues of herbs and precious stones; transports men quickly across the world", appearance:"Strong man with a serpent's tail, riding a pale horse"},
+  {id:19, name:"Sallos", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Procures love between men and women peacefully, without force or coercion", appearance:"A gallant soldier riding a crocodile, wearing a duke's crown"},
+  {id:20, name:"Purson", rank:"King", legions:22, metal:"Gold", planet:"Sun", powers:"Knows all hidden things; discovers treasure; tells things past, present, and future", appearance:"Man with a lion's face, carrying a viper, riding a bear, with trumpets sounding before him"},
+  {id:21, name:"Marax", rank:"Earl", legions:30, metal:"Quicksilver", planet:"Mercury", powers:"Teaches astronomy and the virtues of herbs and stones; provides good familiars", appearance:"A great bull with a man's face"},
+  {id:22, name:"Ipos", rank:"Prince", legions:36, metal:"Quicksilver", planet:"Mercury", powers:"Knows things past and future; makes men witty and bold", appearance:"Angel with a lion's head, a goose's foot, and a hare's tail"},
+  {id:23, name:"Aim", rank:"Duke", legions:26, metal:"Copper", planet:"Venus", powers:"Makes men witty; answers questions on private matters; sets cities on fire", appearance:"Handsome man with three heads (serpent, man, cat); rides a viper, holds a firebrand"},
+  {id:24, name:"Naberius", rank:"Marquis", legions:19, metal:"Silver", planet:"Moon", powers:"Makes men cunning in all arts and sciences; restores lost honors and dignities", appearance:"A valiant black crane; flutters about before speaking in a hoarse voice"},
+  {id:25, name:"Glasya-Labolas", rank:"President", legions:36, metal:"Quicksilver", planet:"Mercury", powers:"Teaches all arts and sciences; makes men invisible; causes love or bloodshed", appearance:"A dog with griffin's wings"},
+  {id:26, name:"Buné", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Moves the dead; makes cemeteries his dwelling; gives riches and eloquence and wisdom", appearance:"Three-headed dragon with heads of a dog, a griffin, and a man"},
+  {id:27, name:"Ronové", rank:"Marquis", legions:19, metal:"Silver", planet:"Moon", powers:"Teaches rhetoric and languages; provides good servants and the favor of friends and foes", appearance:"A strange monster in nearly human form"},
+  {id:28, name:"Berith", rank:"Duke", legions:26, metal:"Copper", planet:"Venus", powers:"Tells things past, present, and future; turns all metals into gold; gives dignities", appearance:"A soldier dressed in red on a red horse, wearing a golden crown"},
+  {id:29, name:"Astaroth", rank:"Duke", legions:40, metal:"Copper", planet:"Venus", powers:"Reveals secrets of fallen angels; teaches liberal sciences; answers questions truly", appearance:"Angel riding a dragon, holding a viper; emits a horrible stench"},
+  {id:30, name:"Forneus", rank:"Marquis", legions:29, metal:"Silver", planet:"Moon", powers:"Teaches rhetoric and all languages; gives a good name and the love of foes", appearance:"A great sea monster of terrible aspect"},
+  {id:31, name:"Foras", rank:"President", legions:29, metal:"Quicksilver", planet:"Mercury", powers:"Teaches logic and ethics; knowledge of herbs and precious stones; makes invisible", appearance:"A strong man in human shape"},
+  {id:32, name:"Asmodeus", rank:"King", legions:72, metal:"Gold", planet:"Sun", powers:"Destroys; makes invisible; teaches gambling; reveals and guards treasures", appearance:"Three heads (bull, man, ram); serpent tail; rides an infernal dragon; carries lance and flag; breathes fire"},
+  {id:33, name:"Gäap", rank:"President", legions:66, metal:"Quicksilver", planet:"Mercury", powers:"Makes men ignorant or knowledgeable at will; steals familiars; transports men swiftly", appearance:"Man preceding four kings in human form"},
+  {id:34, name:"Furfur", rank:"Earl", legions:26, metal:"Lead", planet:"Saturn", powers:"Causes love between man and woman; creates storms, thunder, and lightning; speaks of secret things", appearance:"A winged hart; later an angel; speaks in a hoarse voice"},
+  {id:35, name:"Marchosias", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Fights excellently; answers all questions truthfully; wishes to return to the Order of Dominations", appearance:"Wolf with griffin's wings and serpent's tail, breathing fire; later a strong man"},
+  {id:36, name:"Stolas", rank:"Prince", legions:26, metal:"Quicksilver", planet:"Mercury", powers:"Teaches astronomy; knows the virtues of herbs and precious stones", appearance:"A mighty raven; later takes the form of a man"},
+  {id:37, name:"Phenex", rank:"Marquis", legions:20, metal:"Silver", planet:"Moon", powers:"Teaches all sciences excellently; is an excellent poet; desires to return to heaven after some time", appearance:"A phoenix with the voice of a child"},
+  {id:38, name:"Halphas", rank:"Earl", legions:26, metal:"Lead", planet:"Saturn", powers:"Builds towers; supplies them with munitions and weapons; sends men to war", appearance:"A stock dove; speaks with a hoarse voice"},
+  {id:39, name:"Malphas", rank:"President", legions:40, metal:"Quicksilver", planet:"Mercury", powers:"Builds houses; destroys enemies' desires and knowledge; gives good familiars; gladly accepts sacrifice", appearance:"A crow; later a man; speaks in a hoarse voice"},
+  {id:40, name:"Räum", rank:"Earl", legions:30, metal:"Lead", planet:"Saturn", powers:"Steals treasures from kings' houses; destroys cities; knows past, present, and future; procures love", appearance:"A crow; later a man"},
+  {id:41, name:"Focalor", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Kills men by drowning; overturns ships of war; has power over winds and seas", appearance:"A man with griffin's wings"},
+  {id:42, name:"Vepar", rank:"Duke", legions:29, metal:"Copper", planet:"Venus", powers:"Rules the waters; guides ships laden with arms; causes seas to be rough; wounds with worms", appearance:"A mermaid of terrible power"},
+  {id:43, name:"Sabnock", rank:"Marquis", legions:50, metal:"Silver", planet:"Moon", powers:"Builds high towers, castles, and cities; afflicts men with wounds and putrid sores", appearance:"An armed soldier with a lion's head, riding a pale horse"},
+  {id:44, name:"Shax", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Takes away sight, hearing, and understanding; steals money and horses; fetches things at request", appearance:"A stock dove; speaks with a hoarse but subtle voice"},
+  {id:45, name:"Vine", rank:"King", legions:36, metal:"Gold", planet:"Sun", powers:"Discovers witches and hidden things; tells past, present, and future; builds towers; destroys walls", appearance:"A lion holding a serpent, riding a black horse"},
+  {id:46, name:"Bifrons", rank:"Earl", legions:26, metal:"Lead", planet:"Saturn", powers:"Teaches astrology, geometry, and other mathematical arts; moves corpses; lights candles on graves", appearance:"A monstrous form; later takes the shape of a man"},
+  {id:47, name:"Uvall", rank:"Duke", legions:37, metal:"Copper", planet:"Venus", powers:"Procures the love of women; creates friendship between foes; knows past, present, and future", appearance:"A mighty dromedary; later a man speaking Ethiopian"},
+  {id:48, name:"Haagenti", rank:"President", legions:33, metal:"Quicksilver", planet:"Mercury", powers:"Makes men wise in all ways; transmutes all metals into gold; turns wine into water and back", appearance:"A mighty bull with griffin's wings; later a man"},
+  {id:49, name:"Crocell", rank:"Duke", legions:48, metal:"Copper", planet:"Venus", powers:"Speaks mystically of hidden things; teaches geometry and liberal sciences; warms waters", appearance:"An angel of great beauty and power"},
+  {id:50, name:"Furcas", rank:"Knight", legions:20, metal:"Lead", planet:"Saturn", powers:"Teaches philosophy, astrology, rhetoric, logic, chiromancy, and pyromancy", appearance:"A cruel old man with long beard and hoary hair, riding a pale horse, bearing a sharp sword"},
+  {id:51, name:"Balam", rank:"King", legions:40, metal:"Gold", planet:"Sun", powers:"Gives perfect answers of things past, present, and future; renders invisible; makes men witty", appearance:"Three heads (bull, man, ram); serpent tail; flaming eyes; rides a bear, carries a hawk"},
+  {id:52, name:"Alloces", rank:"Duke", legions:36, metal:"Copper", planet:"Venus", powers:"Teaches astronomy and all liberal sciences; provides good familiars", appearance:"A soldier with a lion's face and blood-red complexion riding a great horse"},
+  {id:53, name:"Camio", rank:"President", legions:30, metal:"Quicksilver", planet:"Mercury", powers:"Gives understanding of the voices of birds, dogs, and waters; answers burning questions", appearance:"A thrush; later a man with a sharp sword"},
+  {id:54, name:"Murmur", rank:"Duke", legions:30, metal:"Copper", planet:"Venus", powers:"Teaches philosophy perfectly; constrains souls of the dead to appear and answer questions", appearance:"A soldier riding a gryphon, wearing a ducal crown, preceded by trumpets"},
+  {id:55, name:"Orobas", rank:"Prince", legions:20, metal:"Quicksilver", planet:"Mercury", powers:"Discovers past, present, and future; gives dignities and prelacies; speaks truth of divinity", appearance:"A horse; later a man; utterly faithful and will not let other spirits deceive"},
+  {id:56, name:"Gremory", rank:"Duke", legions:26, metal:"Copper", planet:"Venus", powers:"Tells of past, present, and future and of hidden treasures; procures the love of women", appearance:"A beautiful woman with a duchess's crown, riding a great camel"},
+  {id:57, name:"Ose", rank:"President", legions:3, metal:"Quicksilver", planet:"Mercury", powers:"Makes men wise in liberal sciences; changes a man into any shape that the operator desires", appearance:"A leopard; later a man"},
+  {id:58, name:"Amy", rank:"President", legions:36, metal:"Quicksilver", planet:"Mercury", powers:"Gives perfect knowledge of astrology and the liberal sciences; provides excellent familiars", appearance:"Flaming fire; later a man"},
+  {id:59, name:"Oriax", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Teaches virtues of stars and mansions of planets; knows transformations; gives dignities", appearance:"A lion riding a strong horse, holding two great serpents in his right hand"},
+  {id:60, name:"Vapula", rank:"Duke", legions:36, metal:"Copper", planet:"Venus", powers:"Makes men clever in all handicrafts; teaches philosophy and all sciences", appearance:"A mighty lion with griffin's wings"},
+  {id:61, name:"Zagan", rank:"King", legions:33, metal:"Gold", planet:"Sun", powers:"Makes men witty; turns water to wine, wine to blood, blood to oil; makes fools wise", appearance:"A bull with griffin's wings; later a man"},
+  {id:62, name:"Valac", rank:"President", legions:38, metal:"Quicksilver", planet:"Mercury", powers:"Gives true answers concerning hidden treasures; reveals where serpents may be seen", appearance:"A small child with angel's wings riding a two-headed dragon"},
+  {id:63, name:"Andras", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Sows discord; kills the master and his servants if not carefully controlled; extremely dangerous", appearance:"An angel's body with a raven's head, riding a black wolf, brandishing a bright sword"},
+  {id:64, name:"Flauros", rank:"Duke", legions:36, metal:"Copper", planet:"Venus", powers:"Speaks of past, present, and future; if given a triangle reveals truth about creation and the fall", appearance:"A terrible leopard; later a man with fiery eyes and terrible countenance"},
+  {id:65, name:"Andrealphus", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Teaches geometry and all things pertaining to measurements and surveying; teaches astronomy", appearance:"A noisy peacock; later transforms into a man"},
+  {id:66, name:"Cimeies", rank:"Marquis", legions:20, metal:"Silver", planet:"Moon", powers:"Teaches grammar, logic, and rhetoric; discovers lost or hidden things; governs Africa", appearance:"A valiant warrior riding a black horse of great speed"},
+  {id:67, name:"Amdusias", rank:"Duke", legions:29, metal:"Copper", planet:"Venus", powers:"Makes trees bend at the operator's will; causes concerts of musical instruments; gives excellent familiars", appearance:"A unicorn; later a man"},
+  {id:68, name:"Belial", rank:"King", legions:80, metal:"Gold", planet:"Sun", powers:"Distributes presentations and senatorships; causes favor of friends and foes; the first created after Lucifer", appearance:"A beautiful angel sitting in a fiery chariot"},
+  {id:69, name:"Decarabia", rank:"Marquis", legions:30, metal:"Silver", planet:"Moon", powers:"Discovers the virtues of birds and precious stones; provides all birds as familiars", appearance:"A star in a pentagram; later a man"},
+  {id:70, name:"Seere", rank:"Prince", legions:26, metal:"Quicksilver", planet:"Mercury", powers:"Travels with great speed; brings abundance of things; reveals theft; of a good and indifferent nature", appearance:"A beautiful man on a winged horse"},
+  {id:71, name:"Dantalion", rank:"Duke", legions:36, metal:"Copper", planet:"Venus", powers:"Teaches all arts and sciences; knows the thoughts of all people and can change them; causes love", appearance:"A man with many faces — both men's and women's — and he holds a book in his right hand"},
+  {id:72, name:"Andromalius", rank:"Earl", legions:36, metal:"Lead", planet:"Saturn", powers:"Returns thieves and goods; discovers all wickedness and underhand dealing; punishes all thieves", appearance:"A man holding a great serpent"},
+];
+
+const ENOCHIAN_ALPHA = [
+  { glyph: '𝒜', name: 'Un',       equiv: 'A' },
+  { glyph: 'ℬ', name: 'Pa',       equiv: 'B' },
+  { glyph: '𝒞', name: 'Veh',      equiv: 'C/V' },
+  { glyph: '𝒟', name: 'Gal',      equiv: 'D' },
+  { glyph: 'ℰ', name: 'Graph',    equiv: 'E' },
+  { glyph: 'ℱ', name: 'Or',       equiv: 'F' },
+  { glyph: '𝒢', name: 'Med',      equiv: 'G' },
+  { glyph: 'ℋ', name: 'Na-hath',  equiv: 'H' },
+  { glyph: 'ℐ', name: 'Gon',      equiv: 'I/Y' },
+  { glyph: '𝒦', name: 'Ur',       equiv: 'K' },
+  { glyph: 'ℒ', name: 'Tal',      equiv: 'L' },
+  { glyph: 'ℳ', name: 'Mal-prug', equiv: 'M' },
+  { glyph: '𝒩', name: 'Drux',     equiv: 'N' },
+  { glyph: '𝒪', name: 'Don',      equiv: 'O' },
+  { glyph: '𝒫', name: 'Mals',     equiv: 'P' },
+  { glyph: '𝒬', name: 'Ger',      equiv: 'Q' },
+  { glyph: '𝒭', name: 'Don-graph',equiv: 'R' },
+  { glyph: '𝒮', name: 'Fam',      equiv: 'S' },
+  { glyph: '𝒯', name: 'Gisg',     equiv: 'T' },
+  { glyph: '𝒰', name: 'Van',      equiv: 'U/W' },
+  { glyph: '𝒵', name: 'Ceph',     equiv: 'Z/X' },
+];
+
+const WATCHTOWERS = [
+  { elem: 'Air',   dir: 'East',  symbol: '🜁', king: 'Bataivah', plane: 'The Mental Plane — pours thoughts, logic, and the power of reason into the world. The angels of this Watchtower govern the intellectual faculties of creation.', cls: 'wt-air' },
+  { elem: 'Water', dir: 'West',  symbol: '🜄', king: 'Raagiosl', plane: 'The Astral Plane — reflects images and life forces. The angels here govern emotion, the psychic realm, and the living substance of imagination.', cls: 'wt-water' },
+  { elem: 'Earth', dir: 'North', symbol: '🜃', king: 'Ikzhikal', plane: 'The Etheric Plane — the formative forces for material things. The angels of the Earth Watchtower shape and govern the physical world itself.', cls: 'wt-earth' },
+  { elem: 'Fire',  dir: 'South', symbol: '🜂', king: 'Edlprnaa', plane: 'The Causal Plane — the realm of will, energy, and constant change. The angels here are the primary movers, instigating transformation and growth throughout creation.', cls: 'wt-fire' },
+];
+
+const AETHYRS = [
+  { num: 30, name: 'TEX', theme: 'The threshold of the material world; the first veil to be crossed', special: '' },
+  { num: 29, name: 'RII', theme: 'Tests of sincerity; the outer gates of initiation', special: '' },
+  { num: 28, name: 'BAG', theme: 'Revelation of the operator\'s magical nature', special: '' },
+  { num: 27, name: 'ZAA', theme: 'The first encounter with pure angelic presence', special: '' },
+  { num: 26, name: 'DES', theme: 'Testing of the will; confronting spiritual doubt', special: '' },
+  { num: 25, name: 'VTI', theme: 'Understanding of spiritual governance and cosmic law', special: '' },
+  { num: 24, name: 'NIA', theme: 'The nature of individual destiny and karmic pattern', special: '' },
+  { num: 23, name: 'TOR', theme: 'The beauty and terror of divine judgment', special: '' },
+  { num: 22, name: 'LIN', theme: 'The first encounter with the Silent Word', special: '' },
+  { num: 21, name: 'ASP', theme: 'Understanding the mechanism of creation', special: '' },
+  { num: 20, name: 'KHR', theme: 'Vision of the machinery of the stars', special: '' },
+  { num: 19, name: 'POP', theme: 'The principle of sacrifice and self-offering', special: '' },
+  { num: 18, name: 'ZEN', theme: 'Guardianship of the knowledge of good and evil', special: '' },
+  { num: 17, name: 'TAN', theme: 'The law governing transformation and rebirth', special: '' },
+  { num: 16, name: 'LEA', theme: 'The nature of divine authority in the created world', special: '' },
+  { num: 15, name: 'OXO', theme: 'Perfect beauty as a divine principle', special: '' },
+  { num: 14, name: 'UTI', theme: 'The gate of eternity; death as initiation', special: '' },
+  { num: 13, name: 'ZIM', theme: 'The nature of magical power itself', special: '' },
+  { num: 12, name: 'LOE', theme: 'First visions of the divine mind', special: '' },
+  { num: 11, name: 'IKH', theme: 'The higher planes of angelic hierarchy', special: '' },
+  { num: 10, name: 'ZAX', theme: 'The Abyss — realm of Choronzon; no form or structure survives', special: 'abyss' },
+  { num: 9,  name: 'ZIP', theme: 'Reintegration after the Abyss; the beginning of mastery', special: '' },
+  { num: 8,  name: 'ZID', theme: 'Truth without form or limitation', special: '' },
+  { num: 7,  name: 'DEO', theme: 'The vision of the Holy Guardian Angel', special: '' },
+  { num: 6,  name: 'MAZ', theme: 'The nature of divine love and universal compassion', special: '' },
+  { num: 5,  name: 'LIT', theme: 'The throne of understanding', special: '' },
+  { num: 4,  name: 'PAZ', theme: 'The illumination of pure wisdom', special: '' },
+  { num: 3,  name: 'ZOM', theme: 'Self-knowledge at the highest level; the true name revealed', special: '' },
+  { num: 2,  name: 'ARN', theme: 'Fulfillment; the completion of the Great Work', special: '' },
+  { num: 1,  name: 'LIL', theme: 'The highest spiritual realm; union with the divine source', special: 'lil' },
+];
+
+const RANK_METALS = [
+  { rank: 'King',      metal: 'Gold',       color: '#c9a432' },
+  { rank: 'Duke',      metal: 'Copper',     color: '#b87333' },
+  { rank: 'Marquis',   metal: 'Silver',     color: '#c0c0c0' },
+  { rank: 'Prince',    metal: 'Tin',        color: '#2a9d8f' },
+  { rank: 'President', metal: 'Quicksilver',color: '#7c4fd0' },
+  { rank: 'Earl',      metal: 'Copper/Silver',color:'#8b3a3a' },
+  { rank: 'Knight',    metal: 'Lead',       color: '#9aa8b8' },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+
+let activeTab = localStorage.getItem('gc_tab') || 'overview';
+let bookmarks = JSON.parse(localStorage.getItem('gc_bookmarks') || '[]');
+let deferredInstallPrompt = null;
+let activeRankFilter = 'all';
+let searchQuery = '';
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  registerSW();
+  setupInstallBanner();
+  buildTimeline();
+  buildPGMCards();
+  buildIncenseGrid();
+  buildOracleBtn();
+  buildPlanetGrid();
+  buildAngelPills();
+  buildSigillum();
+  buildRitualCategories();
+  buildMunichDemons();
+  buildGoetia();
+  buildEnochianAlpha();
+  buildWatchtowers();
+  buildAethyrs();
+  setupNotes();
+  setupTabs();
+  activateTab(activeTab, false);
+});
+
+// ─── SERVICE WORKER ──────────────────────────────────────────────────────────
+
+function registerSW() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.warn('SW registration failed:', err);
+    });
+  }
+}
+
+// ─── INSTALL BANNER ──────────────────────────────────────────────────────────
+
+function setupInstallBanner() {
+  const banner = document.getElementById('install-banner');
+  const installBtn = document.getElementById('install-btn');
+  const closeBtn = document.getElementById('banner-close');
+  const header = document.getElementById('app-header');
+
+  // Capture the install prompt event
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.textContent = '✦ Install';
+  });
+
+  // Install button handler
+  installBtn.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const result = await deferredInstallPrompt.userChoice;
+      if (result.outcome === 'accepted') {
+        hideBanner();
+      }
+      deferredInstallPrompt = null;
+    } else {
+      // Already installed or no prompt available — show instructions
+      installBtn.textContent = 'Use browser menu → "Add to Home Screen"';
+      setTimeout(() => { installBtn.textContent = '✦ Install'; }, 4000);
+    }
+  });
+
+  // Close button hides for this session only (returns next visit per user request)
+  closeBtn.addEventListener('click', () => {
+    hideBanner();
+  });
+
+  function hideBanner() {
+    banner.classList.add('hidden');
+    header.classList.add('no-banner');
+    setTimeout(() => { banner.style.display = 'none'; }, 300);
+  }
+
+  // Detect if already installed (standalone mode)
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    banner.style.display = 'none';
+    header.classList.add('no-banner');
+  }
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+
+function setupTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activateTab(btn.dataset.tab);
+    });
+  });
+}
+
+function activateTab(tabId, save = true) {
+  // Deactivate all
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+
+  // Activate target
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  const section = document.getElementById(`tab-${tabId}`);
+  if (btn && section) {
+    btn.classList.add('active');
+    section.classList.add('active');
+    // Scroll tab into view
+    btn.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+    activeTab = tabId;
+    if (save) localStorage.setItem('gc_tab', tabId);
+  }
+}
+
+// ─── NOTES ───────────────────────────────────────────────────────────────────
+
+function setupNotes() {
+  const tabs = ['overview','pgm','picatrix','sworn','munich','goetia','enochian','spirits'];
+  tabs.forEach(tab => {
+    const field = document.getElementById(`notes-${tab}`);
+    const saved = document.getElementById(`notes-saved-${tab}`);
+    if (!field) return;
+
+    // Load saved notes
+    field.value = localStorage.getItem(`gc_notes_${tab}`) || '';
+
+    let saveTimer;
+    field.addEventListener('input', () => {
+      clearTimeout(saveTimer);
+      saved.textContent = '';
+      saveTimer = setTimeout(() => {
+        localStorage.setItem(`gc_notes_${tab}`, field.value);
+        saved.textContent = '✓ Saved';
+        saved.style.opacity = '1';
+        setTimeout(() => { saved.style.opacity = '0'; }, 2000);
+      }, 700);
+    });
+  });
+}
+
+// ─── TIMELINE ────────────────────────────────────────────────────────────────
+
+function buildTimeline() {
+  const container = document.getElementById('overview-timeline');
+  TRADITIONS.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'timeline-item';
+    item.innerHTML = `
+      <div class="timeline-date">${t.date}</div>
+      <div class="timeline-name">${t.name}</div>
+      <div class="timeline-desc">${t.desc}</div>
+    `;
+    item.addEventListener('click', () => {
+      item.classList.toggle('tl-active');
+    });
+    container.appendChild(item);
+  });
+}
+
+// ─── PGM CONCEPTS ────────────────────────────────────────────────────────────
+
+function buildPGMCards() {
+  const container = document.getElementById('pgm-cards');
+  PGM_CONCEPTS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">${c.title}</div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="lore-text">${c.body}</p>
+        </div>
+      </div>
+    `;
+    card.querySelector('.card-header').addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+    container.appendChild(card);
+  });
+}
+
+// ─── INCENSE GRID ────────────────────────────────────────────────────────────
+
+function buildIncenseGrid() {
+  const container = document.getElementById('incense-grid');
+  INCENSE_DATA.forEach(inc => {
+    const card = document.createElement('div');
+    card.className = 'incense-card';
+    card.innerHTML = `
+      <div class="incense-entity">${inc.entity}</div>
+      <div class="incense-purpose">${inc.purpose}</div>
+      <div class="incense-hint">⇲ Tap to reveal the formula</div>
+      <div class="incense-ingredients">${inc.ingredients}</div>
+    `;
+    card.addEventListener('click', () => card.classList.toggle('revealed'));
+    container.appendChild(card);
+  });
+}
+
+// ─── PGM ORACLE ──────────────────────────────────────────────────────────────
+
+function buildOracleBtn() {
+  const btn = document.getElementById('oracle-btn');
+  const result = document.getElementById('oracle-result');
+  const text = document.getElementById('oracle-text');
+  let lastIdx = -1;
+
+  btn.addEventListener('click', () => {
+    let idx;
+    do { idx = Math.floor(Math.random() * ORACLE_READINGS.length); } while (idx === lastIdx);
+    lastIdx = idx;
+    text.textContent = ORACLE_READINGS[idx].response;
+    result.classList.add('visible');
+  });
+}
+
+// ─── PLANETS ─────────────────────────────────────────────────────────────────
+
+function buildPlanetGrid() {
+  const grid = document.getElementById('planet-grid');
+  const panel = document.getElementById('planet-detail');
+
+  PLANETS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'planet-btn';
+    btn.dataset.key = p.key;
+    btn.style.color = p.color;
+    btn.innerHTML = `
+      <span class="planet-symbol">${p.symbol}</span>
+      <span class="planet-name">${p.name}</span>
+    `;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.planet-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showPlanetDetail(p, panel);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function showPlanetDetail(p, panel) {
+  panel.style.setProperty('border-color', p.color + '66');
+  panel.innerHTML = `
+    <div class="planet-detail-header">
+      <div class="planet-detail-symbol" style="color:${p.color}">${p.symbol}</div>
+      <div>
+        <div class="planet-detail-name" style="color:${p.color}">${p.name}</div>
+        <div class="planet-detail-nature">${p.nature}</div>
+      </div>
+    </div>
+    <div class="planet-corr-grid">
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Day</div>
+        <div class="planet-corr-value">${p.day}</div>
+      </div>
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Metals</div>
+        <div class="planet-corr-value">${p.metals}</div>
+      </div>
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Plants</div>
+        <div class="planet-corr-value">${p.plants}</div>
+      </div>
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Animals</div>
+        <div class="planet-corr-value">${p.animals}</div>
+      </div>
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Colors</div>
+        <div class="planet-corr-value">${p.colors}</div>
+      </div>
+      <div class="planet-corr-item">
+        <div class="planet-corr-label">Scents &amp; Incense</div>
+        <div class="planet-corr-value">${p.scents}</div>
+      </div>
+    </div>
+    <div style="margin-top:14px; padding:12px 14px; background:var(--surface2); border-radius:6px; border:1px solid var(--border2);">
+      <div class="planet-corr-label">Talismanic Use</div>
+      <div style="font-size:0.9rem; color:var(--cream); font-style:italic; margin-top:4px; line-height:1.6;">${p.talisman}</div>
+    </div>
+  `;
+  panel.classList.add('visible');
+}
+
+// ─── ANGEL PILLS ─────────────────────────────────────────────────────────────
+
+function buildAngelPills() {
+  const container = document.getElementById('angel-pills');
+  ANGELS.forEach(a => {
+    const pill = document.createElement('div');
+    pill.className = 'angel-pill';
+    pill.title = a.power;
+    pill.innerHTML = `${a.name} <span class="ap-planet">${a.planet} · ${a.day}</span>`;
+    container.appendChild(pill);
+  });
+}
+
+// ─── SIGILLUM ────────────────────────────────────────────────────────────────
+
+function buildSigillum() {
+  const svg = document.getElementById('sigillum-svg');
+  const legend = document.getElementById('sigillum-legend');
+  const hint = document.getElementById('sigillum-hint');
+  let open = false;
+
+  svg.addEventListener('click', () => {
+    open = !open;
+    if (open) {
+      legend.classList.add('visible');
+      hint.textContent = '☞ Click the seal to close';
+    } else {
+      legend.classList.remove('visible');
+      hint.textContent = '☞ Click the seal to reveal its structure';
+    }
+  });
+}
+
+// ─── RITUAL CATEGORIES ───────────────────────────────────────────────────────
+
+function buildRitualCategories() {
+  const container = document.getElementById('ritual-categories');
+  MUNICH_CATEGORIES.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">${cat.symbol} ${cat.title}</div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="lore-text">${cat.intro}</p>
+          <p class="lore-text" style="margin-top:10px; color:var(--cream2);">${cat.examples}</p>
+        </div>
+      </div>
+    `;
+    card.querySelector('.card-header').addEventListener('click', () => card.classList.toggle('open'));
+    container.appendChild(card);
+  });
+}
+
+// ─── MUNICH DEMONS ───────────────────────────────────────────────────────────
+
+function buildMunichDemons() {
+  const container = document.getElementById('munich-demons');
+  MUNICH_DEMONS.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'munich-demon-card';
+    card.innerHTML = `
+      <div class="mdc-name">${d.name}</div>
+      <div class="mdc-rank">${d.rank}</div>
+      <div class="mdc-power">${d.power}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ─── GOETIA ──────────────────────────────────────────────────────────────────
+
+function buildGoetia() {
+  buildRankLegend();
+  buildRankFilter();
+  buildDemonGrid(DEMONS);
+  updateBookmarkCount();
+  setupGoetiaSearch();
+  setupSummonBtn();
+}
+
+function buildRankLegend() {
+  const container = document.getElementById('rank-legend');
+  RANK_METALS.forEach(r => {
+    const pill = document.createElement('div');
+    pill.className = 'angel-pill';
+    pill.style.borderColor = r.color + '66';
+    pill.innerHTML = `<span class="demon-rank rank-${r.rank}" style="margin:0 6px 0 0">${r.rank}</span>${r.metal}`;
+    container.appendChild(pill);
+  });
+}
+
+function buildRankFilter() {
+  const container = document.getElementById('rank-filter');
+  const ranks = ['all', 'King', 'Duke', 'Marquis', 'Prince', 'President', 'Earl', 'Knight'];
+  ranks.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'rank-filter-btn' + (r === 'all' ? ' active' : '');
+    btn.dataset.rank = r;
+    btn.textContent = r === 'all' ? 'All' : r;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rank-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeRankFilter = r;
+      filterDemons();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function setupGoetiaSearch() {
+  const input = document.getElementById('goetia-search');
+  input.addEventListener('input', () => {
+    searchQuery = input.value;
+    filterDemons();
+  });
+}
+
+function filterDemons() {
+  const q = searchQuery.toLowerCase();
+  const filtered = DEMONS.filter(d => {
+    const matchRank = activeRankFilter === 'all' || d.rank === activeRankFilter;
+    const matchSearch = !q || d.name.toLowerCase().includes(q) || d.powers.toLowerCase().includes(q) || d.rank.toLowerCase().includes(q);
+    return matchRank && matchSearch;
+  });
+  buildDemonGrid(filtered);
+
+  const count = document.getElementById('goetia-count');
+  if (filtered.length === DEMONS.length) {
+    count.textContent = 'Showing all 72 spirits';
+  } else {
+    count.textContent = `Showing ${filtered.length} of 72 spirits`;
+  }
+}
+
+function buildDemonGrid(demonList) {
+  const grid = document.getElementById('demon-grid');
+  grid.innerHTML = '';
+  demonList.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'demon-card' + (bookmarks.includes(d.id) ? ' bookmarked-card' : '');
+    card.innerHTML = `
+      <div class="demon-card-head">
+        <div class="demon-num">#${d.id}</div>
+        <div class="demon-info">
+          <div class="demon-name">${d.name}</div>
+          <div><span class="demon-rank rank-${d.rank}">${d.rank}</span></div>
+          <div class="demon-legions">${d.legions} Legions · ${d.metal} · ${d.planet}</div>
+        </div>
+        <button class="demon-bookmark ${bookmarks.includes(d.id) ? 'bookmarked' : ''}"
+          data-id="${d.id}" title="${bookmarks.includes(d.id) ? 'Remove from grimoire' : 'Add to grimoire'}"
+          aria-label="${bookmarks.includes(d.id) ? 'Remove bookmark' : 'Add bookmark'}">
+          ${bookmarks.includes(d.id) ? '✦' : '✧'}
+        </button>
+      </div>
+      <div class="demon-body">
+        <div class="demon-body-inner">
+          <div class="demon-field">
+            <div class="demon-field-label">Powers &amp; Office</div>
+            <div class="demon-field-value">${d.powers}</div>
+          </div>
+          <div class="demon-field">
+            <div class="demon-field-label">Appearance</div>
+            <div class="demon-field-value">${d.appearance}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Expand/collapse on click (not on bookmark button)
+    card.addEventListener('click', e => {
+      if (e.target.closest('.demon-bookmark')) return;
+      card.classList.toggle('expanded');
+    });
+
+    // Bookmark toggle
+    card.querySelector('.demon-bookmark').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleBookmark(d.id);
+      const bm = card.querySelector('.demon-bookmark');
+      const isNowBookmarked = bookmarks.includes(d.id);
+      bm.classList.toggle('bookmarked', isNowBookmarked);
+      bm.textContent = isNowBookmarked ? '✦' : '✧';
+      bm.title = isNowBookmarked ? 'Remove from grimoire' : 'Add to grimoire';
+      updateBookmarkCount();
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function toggleBookmark(id) {
+  const idx = bookmarks.indexOf(id);
+  if (idx === -1) {
+    bookmarks.push(id);
+  } else {
+    bookmarks.splice(idx, 1);
+  }
+  localStorage.setItem('gc_bookmarks', JSON.stringify(bookmarks));
+}
+
+function updateBookmarkCount() {
+  document.getElementById('bookmark-count').textContent = bookmarks.length;
+}
+
+function setupSummonBtn() {
+  const btn = document.getElementById('summon-btn');
+  btn.addEventListener('click', () => {
+    const d = DEMONS[Math.floor(Math.random() * DEMONS.length)];
+    // Scroll to and expand that demon's card
+    filterDemons(); // reset filters first
+    setTimeout(() => {
+      const cards = document.querySelectorAll('.demon-card');
+      let found = null;
+      cards.forEach(card => {
+        const num = card.querySelector('.demon-num');
+        if (num && num.textContent === `#${d.id}`) found = card;
+      });
+      if (found) {
+        found.classList.add('expanded');
+        found.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        found.style.outline = '2px solid var(--gold)';
+        setTimeout(() => { found.style.outline = ''; }, 2000);
+      }
+    }, 100);
+  });
+}
+
+// ─── ENOCHIAN ALPHABET ───────────────────────────────────────────────────────
+
+function buildEnochianAlpha() {
+  const grid = document.getElementById('alpha-grid');
+  ENOCHIAN_ALPHA.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'alpha-card';
+    card.innerHTML = `
+      <div class="alpha-glyph">${l.glyph}</div>
+      <div class="alpha-name">${l.name}</div>
+      <div class="alpha-equiv">≡ ${l.equiv}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ─── WATCHTOWERS ─────────────────────────────────────────────────────────────
+
+function buildWatchtowers() {
+  const grid = document.getElementById('watchtower-grid');
+  WATCHTOWERS.forEach(wt => {
+    const card = document.createElement('div');
+    card.className = `watchtower-card ${wt.cls}`;
+    card.innerHTML = `
+      <div class="wt-symbol">${wt.symbol}</div>
+      <div class="wt-element">${wt.elem}</div>
+      <div class="wt-direction">${wt.dir}</div>
+      <div class="wt-king">Ruling King: <strong>${wt.king}</strong></div>
+      <div class="wt-plane">${wt.plane}</div>
+    `;
+    card.addEventListener('click', () => card.classList.toggle('expanded'));
+    grid.appendChild(card);
+  });
+}
+
+// ─── AETHYRS ─────────────────────────────────────────────────────────────────
+
+function buildAethyrs() {
+  const list = document.getElementById('aethyr-list');
+  AETHYRS.forEach(a => {
+    const card = document.createElement('div');
+    card.className = `aethyr-card ${a.special}`;
+    card.innerHTML = `
+      <span class="aethyr-num">${a.num}</span>
+      <span class="aethyr-name">${a.name}</span>
+      <span class="aethyr-theme">${a.theme}</span>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ─── ENOCHIAN SUBTABS ────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.enochian-stab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.enochian-stab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.enochian-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.panel}`).classList.add('active');
+    });
+  });
+});
+
+// ─── SPIRITS INDEX DATA ─────────────────────────────────────────────────────
+// A comprehensive cross-tradition master list of all named spiritual beings.
+// Each entry: { name, type, tradition, rank, domain, description, appearance }
+
+const ALL_BEINGS = [
+
+  // ── PLANETARY ANGELS — Sworn Book of Honorius ──────────────────────────────
+  { name:'Michael',  type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Sun · Illumination · Protection',
+    description:'The great solar angel and divine warrior. Governs the Sun, Sunday, and all matters of authority, healing, and divine light. Stands at the right hand of God in most traditions.',
+    appearance:'A warrior clothed in golden light, bearing a flaming sword and a radiant shield.' },
+  { name:'Gabriel',  type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Moon · Revelation · Dreams',
+    description:'The messenger angel governing the Moon, Monday, and all matters of prophecy, water, and hidden knowledge. Carries messages directly from the divine throne.',
+    appearance:'A luminous figure bearing a lily and a herald\'s trumpet, robed in silver and white.' },
+  { name:'Samael',   type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Mars · Strength · Conflict',
+    description:'The angel of Mars and Tuesday, governing trials, conflict, martial victory, and divine severity. Distinguished from the demon Samael of later demonology.',
+    appearance:'A powerful warrior in red armour, bearing a lance.' },
+  { name:'Raphael',  type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Mercury · Healing · Travel',
+    description:'Governing Mercury and Wednesday, Raphael oversees healing, communication, travel, and all knowledge. Name means "God heals." Serves as the guide of Tobias in scripture.',
+    appearance:'A traveller with a staff and fish, winged and golden.' },
+  { name:'Zadkiel',  type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Jupiter · Mercy · Abundance',
+    description:'The angel of Jupiter and Thursday, governing compassion, mercy, law, prosperity, and all divine grace. One of the most benevolent of the planetary angels.',
+    appearance:'A robed figure in deep blue, bearing scales of justice and a vessel of plenty.' },
+  { name:'Anael',    type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Venus · Love · Beauty',
+    description:'Governs Venus, Friday, love, beauty, music, and the harmonizing forces of creation. Anael brings together what has been separated and reconciles opposites.',
+    appearance:'A figure of extraordinary beauty, robed in green and rose, bearing a dove.' },
+  { name:'Cassiel',  type:'Angel', tradition:'Sworn Book', rank:'Planetary Angel', domain:'Saturn · Time · Fate',
+    description:'The angel of Saturn and Saturday, governing time, isolation, deep introspection, and hidden wisdom. The most austere and distant of the planetary angels.',
+    appearance:'An ancient, robed figure bearing an hourglass, seated on a black throne.' },
+
+  // ── ENOCHIAN WATCHTOWER KINGS ──────────────────────────────────────────────
+  { name:'Bataivah', type:'Angel', tradition:'Enochian', rank:'Watchtower King', domain:'Air · East · Mental Plane',
+    description:'King of the Eastern Watchtower of Air. Rules over the mental plane — the realm of thought, logic, and intellectual creation. One of the four great Enochian Watchtower Kings dictated by angels to John Dee.',
+    appearance:'Described in the Enochian tablets as a being of intense clarity and rational light, govering ideas as they pour into the world.' },
+  { name:'Raagiosl', type:'Angel', tradition:'Enochian', rank:'Watchtower King', domain:'Water · West · Astral Plane',
+    description:'King of the Western Watchtower of Water. Rules the astral plane, governing emotion, reflective consciousness, and the life forces of imaginative reality.',
+    appearance:'A reflective, shifting presence associated with the surfaces of still water and the movements of the tides.' },
+  { name:'Ikzhikal', type:'Angel', tradition:'Enochian', rank:'Watchtower King', domain:'Earth · North · Etheric Plane',
+    description:'King of the Northern Watchtower of Earth. Governs the etheric plane — the formative forces that shape material things. Commands the angels who oversee the physical world.',
+    appearance:'A dense, stable presence associated with stone, root, and the slow forces of geological time.' },
+  { name:'Edlprnaa', type:'Angel', tradition:'Enochian', rank:'Watchtower King', domain:'Fire · South · Causal Plane',
+    description:'King of the Southern Watchtower of Fire. Rules the causal plane — the realm of pure will, energy, and transformative change. The most active and volatile of the four kings.',
+    appearance:'A blazing figure of constant motion and transformation, associated with all forces of growth, combustion, and renewal.' },
+
+  // ── ENOCHIAN AETHYR GOVERNORS (notable) ───────────────────────────────────
+  { name:'Governors of TEX', type:'Angel', tradition:'Enochian', rank:'Aethyr Governor', domain:'30th Aethyr · Material threshold',
+    description:'The four Governors of TEX form the boundary between ordinary consciousness and the planes of Enochian magic. TEX is the 30th and lowest Aethyr, the first veil to be crossed by the ascending magician.',
+    appearance:'Four angelic presences of moderate power, each bearing a seven-letter name and a unique sigil inscribed in the Great Table.' },
+  { name:'Governors of ZAX', type:'Angel', tradition:'Enochian', rank:'Aethyr Governor', domain:'10th Aethyr · The Abyss',
+    description:'The Governors of ZAX rule the 10th Aethyr, known as the Abyss — the most dangerous and transformative of the Enochian planes. No coherent form or structure survives the crossing of ZAX; it is the dwelling of Choronzon, the Dispersion.',
+    appearance:'Form dissolves entirely in this Aethyr. Presence manifests as radical formlessness, chaos, and the dissolution of the individual ego.' },
+
+  // ── MUNICH MANUAL DEMONS ───────────────────────────────────────────────────
+  { name:'Satan',    type:'Demon', tradition:'Munich Manual', rank:'King', domain:'Adversarial authority · Ultimate transgression',
+    description:'The supreme adversarial power invoked in the most complex and dangerous ceremonies of the Munich Manual. Appears in the most elaborate ritual preparations as the ultimate source of transgressive power.',
+    appearance:'Not specifically described; invoked rather than physically appearing.' },
+  { name:'Lilith',   type:'Demon', tradition:'Munich Manual', rank:'Queen of Night', domain:'Divination · Dreams · Nocturnal visions',
+    description:'One of the only surviving medieval invocations to Lilith exists in the Munich Manual, involving the First Mirror of Lilith — a mirror adorned with magical text for divinatory sight. Governs dreams and nocturnal visions.',
+    appearance:'Associated with mirrors, night, and the spaces between sleeping and waking.' },
+  { name:'Valac',    type:'Demon', tradition:'Munich Manual', rank:'President', domain:'Hidden treasure · Serpents',
+    description:'Discovers the locations of hidden treasures and of serpents. Appears in both the Munich Manual and the Ars Goetia, where he is described as a small child with angel wings riding a two-headed dragon.',
+    appearance:'A small child with angel\'s wings, riding a two-headed dragon.' },
+  { name:'Barbarus', type:'Demon', tradition:'Munich Manual', rank:'Count / Duke', domain:'Hidden knowledge',
+    description:'Acts as guardian of hidden knowledge, opening access to concealed information. A more obscure figure appearing primarily in the Munich Manual tradition.',
+    appearance:'Not described; manifests as a presence guarding intellectual secrets.' },
+  { name:'Cason',    type:'Demon', tradition:'Munich Manual', rank:'Duke', domain:'Past · Future · Divination',
+    description:'Answers questions about the past and future. A divinatory demon of the Munich Manual tradition.',
+    appearance:'Appears to the practitioner within the specified ritual space.' },
+  { name:'Otius',    type:'Demon', tradition:'Munich Manual', rank:'President / Count', domain:'Favor · Social status',
+    description:'Provides favor and elevated social status. Grants the operator influence and positive reception from those in power.',
+    appearance:'Takes a form appropriate to the social context of the working.' },
+  { name:'Curson',   type:'Demon', tradition:'Munich Manual', rank:'King', domain:'Protection · Command of spirits',
+    description:'Commands other spirits to act as personal protectors for the operator. A powerful commanding figure in the Munich tradition.',
+    appearance:'Appears as a great king with commanding presence.' },
+  { name:'Floron',   type:'Demon', tradition:'Munich Manual', rank:'Duke', domain:'Divination · Clairvoyance · Mirror magic',
+    description:'The keeper of the divinatory mirror — the Mirror of Floron — which allows the operator to see what is happening anywhere in the world in real time. One of the most practically useful spirits in the Munich Manual.',
+    appearance:'Associated with reflective surfaces and long-distance sight.' },
+
+  // ── GRIMORIUM VERUM — Superior Powers ─────────────────────────────────────
+  { name:'Lucifer',   type:'Demon', tradition:'Grimorium Verum', rank:'King (Superior Power)', domain:'Supreme authority · Illumination-turned-adversarial',
+    description:'The supreme king of the Grimorium Verum\'s infernal hierarchy. Rules over the first triad of superior powers. Once identified with Venus as the morning star.',
+    appearance:'A regal figure of terrifying beauty.' },
+  { name:'Beelzebub', type:'Demon', tradition:'Grimorium Verum', rank:'Prince (Superior Power)', domain:'Flies · Pestilence · Corruption',
+    description:'The Prince in the Grimorium Verum\'s triad of superior powers, commanding Satanakia and Agalierap beneath him. One of the oldest adversarial divine figures, rooted in the Philistine deity Baal-Zebub ("Lord of Flies").',
+    appearance:'Associated with swarms and putrefaction. Sometimes depicted enthroned with a fly\'s body.' },
+  { name:'Astaroth',  type:'Demon', tradition:'Grimorium Verum', rank:'Grand Duke (Superior Power)', domain:'Knowledge · Liberal sciences · Fallen angelic lore',
+    description:'Grand Duke of the Grimorium Verum\'s three superior powers, also appearing in the Ars Goetia and Munich Manual. Reveals secrets of the fallen angels and teaches the liberal sciences. Ultimately derived from the Phoenician goddess Astarte.',
+    appearance:'An angel riding a dragon, holding a viper; emits a horrible stench.' },
+  { name:'Scirlin',   type:'Spirit', tradition:'Grimorium Verum', rank:'Messenger / Gatekeeper', domain:'Mediation · Compelling other spirits',
+    description:'A unique figure in the Grimorium Verum — a messenger spirit whose character must be carried by the magician at all times. Scirlin has the extraordinary power to compel all other spirits in the hierarchy to appear, acting as gatekeeper to the infernal realm.',
+    appearance:'A compact, swift-moving presence; his character (sigil) is worn as a physical talisman.' },
+  { name:'Satanakia', type:'Demon', tradition:'Grimorium Verum', rank:'Commander under Lucifer', domain:'Command · Subjugation',
+    description:'Commands under Lucifer in the Grimorium Verum\'s hierarchy. Governs several of the subordinate spirits listed beneath the first superior power.',
+    appearance:'A commanding martial figure.' },
+  { name:'Agalierap', type:'Demon', tradition:'Grimorium Verum', rank:'Commander under Lucifer', domain:'Command · Subjugation',
+    description:'Commands under Lucifer alongside Satanakia. Governs subordinate spirits of the hierarchy.',
+    appearance:'A presence of commanding authority.' },
+  { name:'Claunech',  type:'Demon', tradition:'Grimorium Verum', rank:'Duke of Syrach', domain:'Riches · Financial power',
+    description:'One of the eighteen spirits under Duke Syrach in the Grimorium Verum. Grants power over riches and financial matters to the operator.',
+    appearance:'Appears in a form associated with treasure and coin.' },
+  { name:'Musisin',   type:'Demon', tradition:'Grimorium Verum', rank:'Duke of Syrach', domain:'Influence over lords and rulers',
+    description:'One of the eighteen spirits under Duke Syrach. Grants power over lords — the ability to influence those in positions of authority.',
+    appearance:'Takes a regal or courtly form.' },
+  { name:'Bechaud',   type:'Demon', tradition:'Grimorium Verum', rank:'Duke of Syrach', domain:'Weather · Storms',
+    description:'One of the eighteen spirits under Duke Syrach. Controls storms — able to raise or calm tempests at the operator\'s command.',
+    appearance:'Associated with turbulent skies and weather phenomena.' },
+  { name:'Merfilde',  type:'Demon', tradition:'Grimorium Verum', rank:'Duke of Syrach', domain:'Transportation · Instant travel',
+    description:'One of the eighteen spirits under Duke Syrach. Transports the operator instantly to any location on earth.',
+    appearance:'A swift, mercurial presence.' },
+
+  // ── PGM DEITIES & DAIMONES ─────────────────────────────────────────────────
+  { name:'Hekate',   type:'Deity', tradition:'PGM', rank:'Triple Goddess', domain:'Crossroads · Night · Magic · Underworld',
+    description:'One of the most frequently invoked deities in the Greek Magical Papyri. Addressed as "triple-headed goddess of the underworld," she governs crossroads, night, the moon, magic, and the boundary between the living and the dead. Her incense blends include frankincense, myrrh, black storax, bay laurel, rue, and belladonna.',
+    appearance:'Three-headed figure holding torches, keys, and serpents, standing at a crossroads.' },
+  { name:'Helios',   type:'Deity', tradition:'PGM', rank:'Solar God', domain:'Sun · Authority · Truth · Revelation',
+    description:'The solar deity invoked for relationship magic and matters of authority in the PGM. His incense blend includes cassia, frankincense, myrrh, and the "seven flowers of the stars." Invoked with voces magicae including IAEOBAPHRENEMOUN.',
+    appearance:'A radiant figure crowned with the solar disc, driving a golden chariot across the sky.' },
+  { name:'Thoth / Hermes Trismegistus', type:'Deity', tradition:'PGM', rank:'Syncretic God of Wisdom', domain:'Writing · Magic · Knowledge · Mediation',
+    description:'The Egyptian god Thoth syncretized with the Greek Hermes as "Thrice-Great Hermes" — a fusion figure representing the master of all magical arts, writing, and divine knowledge. Central to the PGM\'s hybrid theology.',
+    appearance:'Depicted as a man with the head of an ibis, holding a staff and a writing palette.' },
+  { name:'Iao',      type:'Deity', tradition:'PGM', rank:'Supreme Deity (Syncretized)', domain:'Supreme authority · Creation · Command',
+    description:'The Jewish divine name Yahweh (YHWH) as it appears in the PGM, transliterated as Iao. Used as a supreme commanding name and invoked alongside Hellenic and Egyptian deities, illustrating the radical syncretism of the papyri.',
+    appearance:'Not depicted; invoked as an invisible supreme authority.' },
+  { name:'Sekhmet-Bastet', type:'Deity', tradition:'PGM', rank:'Egyptian Goddess (Syncretic)', domain:'Feline power · Solar wrath · Protection',
+    description:'A syncretized Egyptian goddess appearing in the PGM, combining the solar wrath of Sekhmet with the domestic power of Bastet. Invoked in solar rites involving the sacrifice of a cat, a practice reflecting Egyptian ritual tradition.',
+    appearance:'A woman with a lioness\'s head holding a sistrum and ankh.' },
+  { name:'The Paredros', type:'Spirit', tradition:'PGM', rank:'Personal Assistant Spirit', domain:'Service · Intermediation · All purposes',
+    description:'The personal supernatural assistant sought by PGM practitioners — a god, daemon, or spirit of the violently deceased acquired through ritual. The paredros performs tasks, provides information, and acts as an intermediary to the divine, serving as the operator\'s magical partner.',
+    appearance:'Variable; the paredros takes whatever form corresponds to the method of its acquisition.' },
+  { name:'The Idios Daimon', type:'Spirit', tradition:'PGM', rank:'Personal Daimon', domain:'Self · Union with the divine',
+    description:'The personal daimon of the PGM practitioner — an internal spiritual companion described as the "own daimon" or "self-daimon." To achieve systasis (union with the divine), the magician must connect with this figure.',
+    appearance:'An internal presence; not physically manifested but encountered in visionary states.' },
+
+  // ── PICATRIX PLANETARY INTELLIGENCES ──────────────────────────────────────
+  { name:'Intelligence of Saturn',  type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Saturn · Lead · Time · Endings · Binding',
+    description:'The spiritual intelligence of Saturn in the Picatrix — a pneuma or stellar substance that governs all Saturnine correspondences: lead, black camels, oak, cumin, isolation, fate, and the endings of things. Attracted through talismanic images created at the proper astrological hour.',
+    appearance:'Cold, mournful, and deliberate. Associated with elderly figures, black garments, and winter.' },
+  { name:'Intelligence of Jupiter', type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Jupiter · Tin · Growth · Law · Abundance',
+    description:'The stellar intelligence of Jupiter — the source of religions, legal order, prosperity, and growing power. Governs tin, eagles, nutmeg, and saffron. The most beneficial of the seven planetary intelligences for worldly success.',
+    appearance:'Majestic, expansive, and generous. Associated with blue, purple, and regal authority.' },
+  { name:'Intelligence of Mars',    type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Mars · Iron · Conflict · Victory · Courage',
+    description:'The martial stellar intelligence governing iron, garlic, nettles, horses, and all matters of conflict, protection, and victory. Talismans created under Mars are used for battles, courage, and the destruction of enemies.',
+    appearance:'Hot, active, and aggressive. Associated with red, fire, and the warrior\'s form.' },
+  { name:'Intelligence of the Sun', type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Sun · Gold · Authority · Health · Fame',
+    description:'The solar stellar intelligence, the most exalted of the seven. Governs gold, lions, laurel, and all matters of wealth, health, divine illumination, and authority. The Picatrix regards solar talismans as among the most powerful.',
+    appearance:'Radiant, golden, and authoritative. Associated with kings and divine representatives on earth.' },
+  { name:'Intelligence of Venus',   type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Venus · Copper · Love · Harmony · Beauty',
+    description:'The Venusian stellar intelligence governing copper, roses, doves, and all matters of love, passion, beauty, and reconciliation. Created at favorable Venus hours for love, harmony, and sensual pleasure.',
+    appearance:'Graceful, harmonious, and beautiful. Associated with green and white, sweet scents, and pleasure.' },
+  { name:'Intelligence of Mercury', type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Mercury · Quicksilver · Knowledge · Commerce · Magic',
+    description:'The Mercurial stellar intelligence governing quicksilver, parrots, cinnamon, and all matters of knowledge, language, business, and the magical arts themselves. The closest to the intellectual essence of the magician.',
+    appearance:'Swift, variable, and multiform. Associated with mixed colours, the written word, and trade.' },
+  { name:'Intelligence of the Moon',type:'Planetary', tradition:'Picatrix', rank:'Planetary Intelligence', domain:'Moon · Silver · Cycles · Growth · Dreams',
+    description:'The lunar stellar intelligence governing silver, cats, water lilies, and all matters of growth, travel by water, and the revealing of hidden things. Works through dreams and the tidal rhythms of nature.',
+    appearance:'Fluid, reflective, and cyclic. Associated with white, silver, and the phases of the moon.' },
+
+  // ── ARS GOETIA — ALL 72 ──────────────────────────────────────────────────
+  // (we pull directly from the existing DEMONS array at runtime)
+];
+
+// ─── SPIRITS INDEX LOGIC ────────────────────────────────────────────────────
+
+let spiritsTypeFilter = 'all';
+let spiritsTradFilter = 'all';
+let spiritsQuery      = '';
+let spiritsSort       = 'name-asc';
+
+function initSpiritsIndex() {
+  // Add all 72 Goetia demons into ALL_BEINGS at runtime
+  DEMONS.forEach(d => {
+    ALL_BEINGS.push({
+      name: d.name,
+      type: 'Demon',
+      tradition: 'Ars Goetia',
+      rank: `${d.rank} · ${d.legions} Legions`,
+      domain: `${d.planet} · ${d.metal}`,
+      description: d.powers,
+      appearance: d.appearance
+    });
+  });
+
+  // Wire up search
+  document.getElementById('spirits-search').addEventListener('input', e => {
+    spiritsQuery = e.target.value;
+    renderBeings();
+  });
+
+  // Wire up type filter pills
+  document.querySelectorAll('#type-filter .filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#type-filter .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      spiritsTypeFilter = btn.dataset.type;
+      renderBeings();
+    });
+  });
+
+  // Wire up tradition filter pills
+  document.querySelectorAll('#tradition-filter .filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tradition-filter .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      spiritsTradFilter = btn.dataset.trad;
+      renderBeings();
+    });
+  });
+
+  // Wire up sort buttons
+  document.querySelectorAll('#sort-btns .sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sort-btns .sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      spiritsSort = btn.dataset.sort;
+      renderBeings();
+    });
+  });
+
+  renderBeings();
+}
+
+function renderBeings() {
+  const q = spiritsQuery.toLowerCase().trim();
+
+  // Filter
+  let results = ALL_BEINGS.filter(b => {
+    const typeOk = spiritsTypeFilter === 'all' || b.type === spiritsTypeFilter;
+    const tradOk = spiritsTradFilter === 'all' || b.tradition === spiritsTradFilter;
+    const searchOk = !q || [b.name, b.type, b.tradition, b.rank, b.domain, b.description]
+      .some(f => f && f.toLowerCase().includes(q));
+    return typeOk && tradOk && searchOk;
+  });
+
+  // Sort
+  results.sort((a, b) => {
+    if (spiritsSort === 'name-asc')  return a.name.localeCompare(b.name);
+    if (spiritsSort === 'name-desc') return b.name.localeCompare(a.name);
+    if (spiritsSort === 'type')      return a.type.localeCompare(b.type) || a.name.localeCompare(b.name);
+    if (spiritsSort === 'tradition') return a.tradition.localeCompare(b.tradition) || a.name.localeCompare(b.name);
+    return 0;
+  });
+
+  // Count label
+  document.getElementById('spirits-count').textContent =
+    `${results.length} being${results.length !== 1 ? 's' : ''} found`;
+
+  // Render
+  const grid = document.getElementById('beings-grid');
+  grid.innerHTML = '';
+
+  if (results.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; color:var(--cream3); font-style:italic; font-family:var(--font-body); padding:30px 0; text-align:center;">No beings match your current filters.</div>`;
+    return;
+  }
+
+  results.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'being-card';
+    card.dataset.type = b.type;
+
+    card.innerHTML = `
+      <div class="being-card-head">
+        <div class="being-info">
+          <div class="being-name">${b.name}</div>
+          <div class="being-meta">
+            <span class="being-type-badge type-badge-${b.type}">${b.type}</span>
+            <span class="being-tradition">${b.tradition}</span>
+            ${b.rank ? `<span class="being-rank-pill">${b.rank}</span>` : ''}
+          </div>
+          ${b.domain ? `<div style="font-size:0.78rem; color:var(--cream3); margin-top:5px; font-family:var(--font-head); letter-spacing:0.04em;">${b.domain}</div>` : ''}
+        </div>
+      </div>
+      <div class="being-body">
+        <div class="being-body-inner">
+          ${b.description ? `
+          <div class="being-detail-row">
+            <div class="being-detail-label">Powers</div>
+            <div class="being-detail-value">${b.description}</div>
+          </div>` : ''}
+          ${b.appearance ? `
+          <div class="being-detail-row">
+            <div class="being-detail-label">Form</div>
+            <div class="being-detail-value">${b.appearance}</div>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => card.classList.toggle('expanded'));
+    grid.appendChild(card);
+  });
+}
+
+// ─── HOOK INTO INIT ──────────────────────────────────────────────────────────
+
+// Add 'spirits' to the notes setup and initialize the index after DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  initSpiritsIndex();
+});
+
+</script>
+</body>
+</html>
